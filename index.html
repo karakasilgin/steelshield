@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F3F4FA">
+<meta name="theme-color" content="#F4F6F8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SteelShield">
@@ -20,17 +20,17 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <noscript><style>.noscript{display:block!important}</style></noscript>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: intelligence terminal — precise, quiet, dense
    IDEA: a trade-desk terminal; every number is a live instrument reading
    PICTURE: tile-cartogram choropleth + measure drawer
-   COLOUR and TYPE: Obsidian slate layers, semantic status colours; Inter + JetBrains Mono tabular
+   COLOUR and TYPE: Clear modern product UI: Manrope + JetBrains Mono (see theme.css)
    LAYOUT: rail, top bar with countdown, five views */
 :root{--bg:#090B0E;--card:#11141A;--up:#181C24;--line:rgba(255,255,255,.08);--ink:#E6E8EC;--mute:#8A93A3;--crim:#EF4444;--amb:#F59E0B;--org:#F97316;--cob:#3B82F6;--emr:#10B981;--hover:rgba(255,255,255,.04)}
 html[data-mode=light]{--bg:#F6F5F2;--card:#FFFFFF;--up:#FFFFFF;--line:rgba(15,23,42,.10);--ink:#12161C;--mute:#5B6474;--hover:rgba(15,23,42,.04)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--ink);font:14px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--cob);outline-offset:2px}
@@ -69,14 +69,14 @@ main{padding:20px;max-width:1520px}
 .tile:hover{outline:1px solid var(--ink)}.tile span{display:block;font-weight:400;font-size:10px;opacity:.8}
 .tip{position:fixed;z-index:60;pointer-events:none;background:var(--up);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 10px 30px #0006;display:none;max-width:240px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;padding:5px 11px;font-size:12px;min-height:30px}.seg button.on{background:var(--cob);color:#fff}
-.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);margin-top:10px}.legend i{flex:0 1 200px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bg),#1e3a8a,#b45309,#b91c1c)}
+.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);margin-top:10px}.legend i{flex:0 1 200px}
 .feed{display:grid;gap:8px;max-height:520px;overflow:auto}
 .fi{border:1px solid var(--line);border-left:3px solid var(--cob);border-radius:8px;padding:10px 12px;cursor:pointer;background:none;text-align:left;width:100%}
 .fi:hover{background:var(--hover)}.fi p{margin:4px 0 6px;font-weight:500}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--mute)}
 .chip{font:11px "JetBrains Mono";border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mute);white-space:nowrap}
 .fpills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fpills button{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 10px;font-size:12px;min-height:28px}.fpills button.on{background:var(--ink);color:var(--bg)}
-.ty{font:600 10.5px Inter;padding:2px 7px;border-radius:4px;color:#fff;white-space:nowrap}
+.ty{font:600 10.5px Manrope;padding:2px 7px;border-radius:4px;color:#fff;white-space:nowrap}
 .ANTI_DUMPING{background:#b91c1c}.CVD{background:#7e22ce}.SAFEGUARD{background:#c2410c}.SECTION_232{background:#1d4ed8}.CBAM{background:#047857}.EXPORT_RESTRICTION{background:#475569}
 .st{font-size:11.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .s-DEFINITIVE{color:var(--crim)}.s-INITIATION{color:var(--amb)}.s-PROVISIONAL,.s-REVIEW{color:var(--cob)}.s-EXPIRED{color:var(--emr)}
@@ -127,37 +127,16 @@ td.r,th.r{text-align:right}
 .tabbar button svg{width:22px;height:22px}.tabbar button.on{color:var(--cob)}
 main{padding-bottom:84px}.toasts{bottom:76px}.kbtn{flex-basis:100%;max-width:none;order:9}.kpi .v{font-size:24px}}
 
-/* MASTERX-STYLE SKIN: soft cards, indigo accent, pill nav, gradient hero KPI */
-:root{--cob:#7C6CF0;--bg:#0F1020;--card:#181A30;--up:#1F2240;--line:rgba(255,255,255,.07);--ink:#EEF0FA;--mute:#9AA0C0;--r:18px}
-html[data-mode=light]{--cob:#5B5FEF;--bg:#F3F4FA;--card:#FFFFFF;--up:#FFFFFF;--line:rgba(28,31,55,.08);--ink:#1C1F37;--mute:#7A7F9A;--hover:rgba(91,95,239,.06)}
-.card{border-radius:var(--r);border-color:transparent;box-shadow:0 6px 28px rgba(40,44,90,.07)}
-html[data-mode=dark] .card{box-shadow:none;border-color:var(--line)}
-.rail{border-right:0;box-shadow:0 0 30px rgba(40,44,90,.06);padding:18px 12px}
-.brand i{background:linear-gradient(135deg,#7C6CF0,#4F46E5);border-radius:10px}
-.nav{border-radius:12px;font-weight:500}.nav.on{background:var(--cob);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--cob) 40%,transparent)}
-.top{border-bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent)}
-.kbtn,.in,.btn,.form input,.form select,details.ms summary{border-radius:12px}
-.btn.pri{background:var(--cob);border-color:var(--cob);box-shadow:0 6px 16px color-mix(in srgb,var(--cob) 35%,transparent)}
-.kpis .kpi:nth-child(1){background:linear-gradient(135deg,#6C5CE7,#9A8CFA);color:#fff}
-.kpis .kpi:nth-child(1) .l,.kpis .kpi:nth-child(1) .note{color:rgba(255,255,255,.8)}
-.kpis .kpi:nth-child(1) polyline{stroke:#fff}
-.kpi .v{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .brow{display:grid;grid-template-columns:minmax(80px,38%) minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:13px;background:none;border:0;width:100%;text-align:left}
 .brow .tr{height:10px;border-radius:6px;background:color-mix(in srgb,var(--cob) 10%,transparent);overflow:hidden}.brow .tr i{display:block;height:100%;border-radius:6px;background:var(--cob)}
 .wto{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.wto div.s{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--cob) 8%,transparent)}.wto .s b{display:block;font:700 26px/1.1 Inter}
+.wto div.s{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--cob) 8%,transparent)}.wto .s b{display:block;font:700 26px/1.1 Manrope}
 .cmp td,.cmp th{padding:7px 8px}.g2{align-items:start}#analytics .card{max-height:360px;overflow:auto}.cmp tr.me td{background:color-mix(in srgb,var(--cob) 10%,transparent);font-weight:600}
 
 /* landing */
 .home{display:grid;gap:18px}
-.hero{border-radius:24px;padding:44px 36px;background:linear-gradient(135deg,var(--cob),#8b5cf6 60%,#c084fc);color:#fff;position:relative;overflow:hidden}
-.hero h1{font:700 40px/1.1 Inter,system-ui,sans-serif;margin:0 0 12px;max-width:760px;letter-spacing:-.02em}
-.hero p{font-size:16px;line-height:1.55;max-width:680px;margin:0 0 22px;opacity:.92}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
-.hero .cta button{border:0;border-radius:12px;padding:12px 20px;font-weight:600;min-height:44px}
-.hero .cta .p{background:#fff;color:#4338ca}.hero .cta .s{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
-.hero .lg{position:absolute;top:16px;right:16px}.hero .lg button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:8px;font-size:12px}.hero .lg button.on{background:#fff;color:#4338ca}
 .hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .hstats .card{text-align:center}.hstats b{display:block;font:700 28px "JetBrains Mono";color:var(--cob)}
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
@@ -219,6 +198,7 @@ summary{min-height:44px;align-items:center}
 .hnews{display:grid;gap:2px}.hnews a{display:flex;gap:10px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}.hnews a:first-child{border-top:0}.hnews a:hover b{text-decoration:underline}.hnews a b{font-weight:500}.hnews .meta{margin-left:auto;white-space:nowrap}
 @media(max-width:760px){.nlead h3{font-size:20px}.nlead{padding:16px}.hnews a{flex-wrap:wrap}.hnews .meta{margin-left:0;width:100%}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div class="noscript" style="display:none;padding:24px;font:16px system-ui">SteelShield needs JavaScript to run. / SteelShield çalışmak için JavaScript gerektirir.</div>
@@ -248,7 +228,7 @@ summary{min-height:44px;align-items:center}
 <main>
 <section class="view" id="v-home"><div class="home" id="home"></div></section>
 <section class="view" id="v-news">
-<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Steel &amp; trade news</h2><span class="pill" id="newsUpd" hidden><span>Updated</span> <b id="newsAgo"></b></span></div>
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Steel &amp; trade news</h2><span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a><span class="pill" id="newsUpd" hidden><span>Updated</span> <b id="newsAgo"></b></span></span></div>
 <p class="note" style="margin:6px 0 0">Headlines and links only. Each story opens on the publisher's site. Refreshed about every 2 hours.</p>
 <div class="nctl"><div class="seg" id="nCat"><button data-c="all" class="on">All</button><button data-c="trade">Trade defense</button><button data-c="prices">Prices</button><button data-c="cbam">CBAM</button><button data-c="industry">Industry</button></div><div class="seg" id="nLang"><button data-l="all" class="on">All</button><button data-l="en">EN</button><button data-l="tr">TR</button></div><input id="nQ" type="search" placeholder="Search headlines…" aria-label="Search headlines"></div>
 <div id="newsBody"></div>
@@ -346,6 +326,7 @@ summary{min-height:44px;align-items:center}
     <p class="note">This page cannot browse agency websites itself. “Sync now” re-downloads the latest published dataset (kept current by Claude’s checks of the official sources), then runs the diff engine: per-record SHA-256 content hash vs. the last stored hash, so new and changed cases are counted for real. Live agency fetching belongs to the backend cron (/api/cron/hourly-sync).</p></div>
   <div class="card"><div class="hd"><h2>Sync log</h2><small id="logInfo"></small></div>
     <div class="scroll"><table><thead><tr><th>Started</th><th>Status</th><th class="r">Scanned</th><th class="r">New</th><th class="r">Updated</th><th class="r">Duration</th><th>Diagnostics</th></tr></thead><tbody id="logTbl"></tbody></table></div></div>
+<div class="card"><div class="hd"><h2>Excel downloads</h2></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="exports/steelshield-measures.xlsx" download>Measures database (.xlsx)</a><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a></div><p class="note" style="margin:12px 0 0">Rebuilt automatically from the published data files and the news feed; the news history is kept.</p></div>
 </section>
 <p class="note" style="margin-top:16px">Dataset compiled 7 Dec 2026 from official sources linked on each record. “—” means a value was not verified and is intentionally left blank. Not legal advice; confirm against the official text before customs filing.</p>
 <p class="note" id="legalLinks"><a href="legal.html#terms">Terms of use / Kullanım koşulları</a> · <a href="legal.html#privacy">Privacy / Gizlilik</a> · <a href="legal.html#sources">Data sources &amp; attribution / Veri kaynakları</a></p>
@@ -459,12 +440,12 @@ function landT(){if(HT[LG])return HT[LG];const a=I18N.LAND[LG];if(!a)return HT.e
   for(let i=0;i<6;i++)t.f.push([a[9+2*i],a[10+2*i]]);for(let i=0;i<3;i++)t.s.push([a[22+2*i],a[23+2*i]]);for(let i=0;i<12;i++)t.q.push([a[29+2*i],a[30+2*i]]);return t}
 function rHome(){const T=landT(),act=D.filter(m=>m.st!=="EXPIRED"),imp=new Set(act.map(m=>m.imp)).size,ver=D.filter(m=>m.dmax!=null).length,w=(window.SS_WTO_ROWS||"").split("\n").filter(Boolean).length;
   const nums=[act.length,imp,w,ver];
-  $("#home").innerHTML=`<div class="hero"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">SteelShield Enterprise</span><h1>${esc(T.h1)}</h1><p>${esc(T.sub)}</p><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="simulator">${esc(T.c2)}</button></div></div>
+  $("#home").innerHTML=`<div class="hero"><span class="pill">SteelShield Enterprise</span><h1>${esc(T.h1)}</h1><p>${esc(T.sub)}</p><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="simulator">${esc(T.c2)}</button></div></div>
   <div class="hstats">${T.st.map((l,i)=>`<div class="card"><b>${nums[i]}</b><span class="note">${esc(l)}</span></div>`).join("")}</div>
   <div><h2 style="margin:6px 0 10px">${esc(T.fh)}</h2><div class="feats">${T.f.map(([a,b])=>`<div class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join("")}</div></div>
   <div><h2 style="margin:6px 0 10px">${esc(T.sh)}</h2><div class="steps">${T.s.map(([a,b])=>`<div class="card"><h3 style="margin:0 0 6px">${esc(a)}</h3><p class="note" style="font-size:13px;line-height:1.5">${esc(b)}</p></div>`).join("")}</div></div>
   <div class="card faq"><div class="hd"><h2>${esc(T.qh)}</h2></div>${T.q.map(([a,b])=>`<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</div>
-  <div class="hero" style="padding:28px 36px"><h1 style="font-size:26px">${esc(T.ft)}</h1><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="explorer">${esc(T.br)}</button></div></div>`}
+  <div class="hero end"><h1 style="font-size:26px">${esc(T.ft)}</h1><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="explorer">${esc(T.br)}</button></div></div>`}
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".brand[data-v]")){e.preventDefault();go("home")}});
 document.addEventListener("click",e=>{const v=e.target.closest("#home [data-v]");if(v)go(v.dataset.v)});
 
@@ -519,9 +500,9 @@ function rAnalytics(){const act=D.filter(m=>m.st!=="EXPIRED");
   $("#analytics").innerHTML=
    card("Active measures by type",bars(byType),`${act.length} active`)+
    card("By product category",bars(byCat))+
-   card("Top imposing countries",bars(byImp,"#10b981"))+
-   card("Most targeted origins",bars(byTgt,"#ef4444"),`+ ${erga} erga-omnes not counted`)+
-   card("Case status mix",bars(byStat,"#f59e0b"))+
+   card("Top imposing countries",bars(byImp,"var(--steel)"))+
+   card("Most targeted origins",bars(byTgt,"var(--brick)"),`+ ${erga} erga-omnes not counted`)+
+   card("Case status mix",bars(byStat,"var(--ochre)"))+
    card("Türkiye exposure",trm.length?`<p class="note" style="margin-top:0">${trm.length} active measures reach Türkiye (incl. erga-omnes). Max verified rate shown where a Türkiye-specific rate exists.</p>`+trx.map(({m,r})=>`<button class="brow" data-id="${m.id}" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(cname(m.imp))} — ${esc(m.pn)}<br><span class="note">${TYPES[m.type]}</span></span><span class="m">${r!=null?pct(r):(m.dmax!=null?"≤"+pct(m.dmax):"—")}</span></button>`).join(""):'<p class="empty">None in dataset</p>')+
    card("Upcoming expiries / reviews",exp.length?exp.map(m=>`<button class="brow" data-id="${m.id}" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(cname(m.imp))} — ${esc(m.pn)}</span><span class="m">${m.exp}</span></button>`).join(""):'<p class="empty">None dated</p>');
   const P="https://trade-remedies.wto.org/en/";
@@ -572,12 +553,12 @@ const WTO_M=[49,25,46,64,85,81,65,60,66,39,24,16,11,29,29,41,21,41,69,61,57,72,1
 function rWtoChart(){const W=900,H=220,pl=34,pb=22,n=WTO_M.length,mx=Math.max(...WTO_M,...WTO_I),bw=(W-pl)/n;
   const y=v=>H-pb-(v/mx)*(H-pb-10);let s="";
   [0,50,100,150].forEach(t=>{s+=`<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".1"/><text x="0" y="${y(t)+4}" font-size="10" fill="currentColor" opacity=".6">${t}</text>`});
-  WTO_M.forEach((v,k)=>{const x=pl+k*bw;s+=`<rect x="${x+bw*.12}" y="${y(WTO_I[k])}" width="${bw*.38}" height="${H-pb-y(WTO_I[k])}" rx="2" fill="#f59e0b"><title>${1995+k}: ${WTO_I[k]} initiations</title></rect><rect x="${x+bw*.5}" y="${y(v)}" width="${bw*.38}" height="${H-pb-y(v)}" rx="2" fill="var(--cob)"><title>${1995+k}: ${v} measures</title></rect>`;if(k%3===0)s+=`<text x="${x+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">${1995+k}</text>`});
-  $("#wtoChart").innerHTML=`<div class="hd"><h2>WTO — anti-dumping in base metals (HS Section XV), 1995–2025</h2><small>Initiations <span style="color:#f59e0b">■</span> · Measures applied <span style="color:var(--cob)">■</span></small></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Anti-dumping initiations and measures in base metals by year">${s}</svg>
+  WTO_M.forEach((v,k)=>{const x=pl+k*bw;s+=`<rect x="${x+bw*.12}" y="${y(WTO_I[k])}" width="${bw*.38}" height="${H-pb-y(WTO_I[k])}" rx="1" fill="var(--fire)"><title>${1995+k}: ${WTO_I[k]} initiations</title></rect><rect x="${x+bw*.5}" y="${y(v)}" width="${bw*.38}" height="${H-pb-y(v)}" rx="1" fill="var(--steel)"><title>${1995+k}: ${v} measures</title></rect>`;if(k%3===0)s+=`<text x="${x+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">${1995+k}</text>`});
+  $("#wtoChart").innerHTML=`<div class="hd"><h2>WTO — anti-dumping in base metals (HS Section XV), 1995–2025</h2><small>Initiations <span style="color:var(--fire)">■</span> · Measures applied <span style="color:var(--steel)">■</span></small></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Anti-dumping initiations and measures in base metals by year">${s}</svg>
    <p class="note">Totals: 2,325 initiations (1995–2025) and 1,660 measures (1995 – 30 Jun 2026; 46 of them in H1 2026, not charted). Section XV covers all base metals (steel, aluminium, copper…), so this is context, not a steel-only count. Source: WTO anti-dumping statistics by sector, from Members' semi-annual reports; incomplete where a Member did not report.</p>`}
 function heat(){const h={};for(const c in POS)h[c]=0;for(const m of D){if(m.st==="EXPIRED")continue;if(S.mapMode==="imp"){if(h[m.imp]!=null)h[m.imp]++}else{const set=new Set(m.tgt.map(euOf));for(const c of set)if(h[c]!=null)h[c]++}}return h}
 function rMap(){const h=heat(),mx=Math.max(...Object.values(h),1);let s="";
-  const col=v=>{if(!v)return"var(--bg)";const t=v/mx;return t<.34?"#1e3a8a":t<.67?"#b45309":"#b91c1c"};
+  const col=v=>{if(!v)return"var(--bg)";const t=v/mx;return t<.34?"#C9D6DF":t<.67?"#E4B95F":"#C9573A"};
   for(let r=0;r<6;r++)for(let c=0;c<12;c++){const k=Object.keys(POS).find(x=>POS[x][0]===c&&POS[x][1]===r);s+=k?`<button class="tile" data-c="${k}" data-n="${h[k]}" style="background:${col(h[k])};${h[k]?"color:#fff":""}">${k}<span>${h[k]}</span></button>`:"<div></div>"}
   $("#map").innerHTML=s;
   $$("#mapMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mapMode));
@@ -668,16 +649,16 @@ function simOpts(){const ori=Object.keys(C).filter(c=>!["ALL","EU"].includes(c))
   keep("#sD",dst.map(c=>`<option value="${c}">${esc(cname(c))}</option>`).join(""));if(!$("#sD").dataset.i){$("#sD").value="EU";$("#sD").dataset.i=1}
   keep("#sH",hs.map(h=>`<option>${h}</option>`).join(""));if(!$("#sH").dataset.i){$("#sH").value="7209";$("#sH").dataset.i=1}
 }
-function calc(o,d,hs,x,oq,cif){const ms=simMeasures(o,d,hs);const L=[];const pal={ANTI_DUMPING:"#ef4444",CVD:"#a855f7",SAFEGUARD:"#f97316",SECTION_232:"#3b82f6"};const unk=[];
+function calc(o,d,hs,x,oq,cif){const ms=simMeasures(o,d,hs);const L=[];const pal={ANTI_DUMPING:"var(--brick)",CVD:"var(--plum)",SAFEGUARD:"var(--ochre)",SECTION_232:"var(--steel)"};const unk=[];
   for(const m of ms){if(m.type==="CBAM")continue;let[p,n]=rateFor(m,o,x,cif);if(m.type==="SAFEGUARD"&&!oq){p=0;n="in-quota (0%)"}
-    if(p==null){unk.push(m);continue}L.push({l:`${TYPES[m.type]} — ${m.cn}`,p,c:pal[m.type]||"#94a3b8",n,id:m.id})}
-  const cbm=ms.find(m=>m.type==="CBAM");if(cbm){const cb=(+$("#cE").value||0)*(+$("#cP").value||0)*(+$("#cX").value||0)*((+$("#cS").value||0)/100);L.push({l:"CBAM estimate (per inputs)",p:cif?cb/cif*100:0,c:"#10b981",n:`$${cb.toFixed(2)}/t`,id:cbm.id})}
+    if(p==null){unk.push(m);continue}L.push({l:`${TYPES[m.type]} — ${m.cn}`,p,c:pal[m.type]||"var(--slate)",n,id:m.id})}
+  const cbm=ms.find(m=>m.type==="CBAM");if(cbm){const cb=(+$("#cE").value||0)*(+$("#cP").value||0)*(+$("#cX").value||0)*((+$("#cS").value||0)/100);L.push({l:"CBAM estimate (per inputs)",p:cif?cb/cif*100:0,c:"var(--moss)",n:`$${cb.toFixed(2)}/t`,id:cbm.id})}
   return{ms,L,unk}}
 function rSim(){simOpts();const o=$("#sO").value,d=$("#sD").value,hs=$("#sH").value;
   const ms0=simMeasures(o,d,hs);const exps=[...new Set(ms0.flatMap(m=>(m.ex||[]).filter(e=>e.o===o&&!e.ao).map(e=>e.n)))];
   const xs=$("#sX"),cur=xs.value;xs.innerHTML=`<option value="">— Not specified / other —</option>`+exps.map(n=>`<option>${esc(n)}</option>`).join("");if(exps.includes(cur))xs.value=cur;
   const x=xs.value,t=+$("#sT").value||0,cif=+$("#sC").value||0,val=t*cif,oq=$("#sQ").value==="1",vat=+$("#sV").value||0,bench=+$("#sM").value||0,mfn=+$("#sB").value||0;
-  const{ms,L:L0,unk}=calc(o,d,hs,x,oq,cif);const L=[{l:"Base MFN duty (your input)",p:mfn,c:"#64748b",n:""},...L0];
+  const{ms,L:L0,unk}=calc(o,d,hs,x,oq,cif);const L=[{l:"Base MFN duty (your input)",p:mfn,c:"var(--slate)",n:""},...L0];
   const tot=L.reduce((s,a)=>s+a.p,0),per=cif*tot/100,f=n=>"$"+Math.round(n).toLocaleString("en-US");
   const duty=cif+per,vatAmt=duty*vat/100,gross=duty+vatAmt;
   const gap=bench?gross-bench:null;
@@ -704,13 +685,13 @@ function rDeal(o,d,hs,x,oq,vat,mfn){const el=$("#dealOut");if(!el)return;
   const g=id=>{const v=$("#"+id).value;return v===""?null:+v},n0=id=>g(id)||0,f=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
   const fob=g("dF"),fr=n0("dFr"),ins=n0("dIn")/100,port=n0("dPt"),inl=n0("dIl"),days=n0("dDy"),apr=n0("dAp")/100,sale=g("dSp"),tm=g("dTm");
   const cif=fob>0?(fob+fr)*(1+ins):(+$("#sC").value||0);
-  const R=calc(o,d,hs,x,oq,cif),tot=mfn+R.L.reduce((s,a)=>s+a.p,0),def=R.L.filter(a=>a.c!=="#10b981").reduce((s,a)=>s+a.p,0);
+  const R=calc(o,d,hs,x,oq,cif),tot=mfn+R.L.reduce((s,a)=>s+a.p,0),def=R.L.filter(a=>a.c!=="var(--moss)").reduce((s,a)=>s+a.p,0);
   const k=apr*days/365,duty=cif*tot/100,dp=cif+duty,vatA=dp*vat/100,fin=k*(dp+vatA+port+inl),landed=dp+port+inl+fin;
   const landedNoDef=cif*(1+(tot-def)/100)+port+inl+k*(cif*(1+(tot-def)/100)*(1+vat/100)+port+inl);
   const t=+$("#sT").value||0;
   let h=`<div class="wto" style="margin-top:12px"><div class="s"><span class="note">CIF used $/t</span><b class="m">${f(cif)}</b></div><div class="s"><span class="note">Duties $/t (${tot.toFixed(2)}%)</span><b class="m">${f(duty)}</b></div><div class="s"><span class="note">Financing $/t</span><b class="m">${f(fin)}</b></div><div class="s"><span class="note">Landed cost ex-VAT $/t</span><b class="m">${f(landed)}</b></div></div>
    <p class="note">Trade-defense layers (AD/CVD/safeguard/232) add <b class="m">${f(landed-landedNoDef)}/t</b> versus the same cargo under base duty only${fob>0?"":" · enter FOB to include freight and insurance"}. Financing is charged on duty-paid value + VAT + local costs for the credit period (import VAT is normally recoverable; it is shown here as cash tied up).</p>`;
-  if(sale>0){const mg=sale-landed;h+=`<div class="wto"><div class="s"><span class="note">Margin $/t</span><b class="m" style="color:${mg<0?"var(--red,#ef4444)":"var(--grn,#10b981)"}">${f(mg)}</b></div><div class="s"><span class="note">Margin % of sale</span><b class="m">${(mg/sale*100).toFixed(1)}%</b></div><div class="s"><span class="note">Deal margin (${t.toLocaleString("en-US")} t)</span><b class="m">${f(mg*t)}</b></div><div class="s"><span class="note">Break-even sale $/t</span><b class="m">${f(landed)}</b></div></div>`;
+  if(sale>0){const mg=sale-landed;h+=`<div class="wto"><div class="s"><span class="note">Margin $/t</span><b class="m" style="color:${mg<0?"var(--brick)":"var(--moss)"}">${f(mg)}</b></div><div class="s"><span class="note">Margin % of sale</span><b class="m">${(mg/sale*100).toFixed(1)}%</b></div><div class="s"><span class="note">Deal margin (${t.toLocaleString("en-US")} t)</span><b class="m">${f(mg*t)}</b></div><div class="s"><span class="note">Break-even sale $/t</span><b class="m">${f(landed)}</b></div></div>`;
     const sc=[-10,-5,0,5,10].map(pp=>{const c2=cif,t2=Math.max(tot+pp,0),dp2=c2*(1+t2/100),l2=dp2+port+inl+k*(dp2*(1+vat/100)+port+inl);return`<tr class="${pp===0?"me":""}"><td class="r m">${pp>0?"+":""}${pp} pp</td><td class="r m">${t2.toFixed(2)}%</td><td class="r m">${f(l2)}</td><td class="r m">${f(sale-l2)}</td><td class="r m">${((sale-l2)/sale*100).toFixed(1)}%</td></tr>`}).join("");
     h+=`<h3 style="margin:12px 0 6px">If the combined duty rate changes (e.g. review, new case)</h3><div class="scroll"><table class="cmp"><thead><tr><th class="r">Δ duty</th><th class="r">Total duty</th><th class="r">Landed $/t</th><th class="r">Margin $/t</th><th class="r">Margin %</th></tr></thead><tbody>${sc}</tbody></table></div>`}
   if(sale>0&&tm!=null){const a=(1+tot/100)*(1+k*(1+vat/100)),b=(port+inl)*(1+k),cm=(sale*(1-tm/100)-b)/a,fm=fob>0||fr||ins?cm/(1+ins)-fr:cm;
@@ -844,8 +825,13 @@ function rNews(){const el=$("#newsBody");if(!el)return;const u=$("#newsUpd");if(
 document.addEventListener("click",e=>{const b=e.target.closest("#nCat button,#nLang button,#nMore");if(!b)return;if(b.id==="nMore"){NS.n+=30}else if(b.closest("#nCat")){NS.c=b.dataset.c;NS.n=30;$$("#nCat button").forEach(x=>x.classList.toggle("on",x===b))}else{NS.l=b.dataset.l;NS.n=30;$$("#nLang button").forEach(x=>x.classList.toggle("on",x===b))}rNews()});
 $("#nQ").addEventListener("input",e=>{NS.q=e.target.value;NS.n=30;rNews()});
 $("#lang").addEventListener("change",()=>setTimeout(()=>{rTicker();rNews()},60));
-const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),a=h&&h.querySelector(".hstats"),it=NEWS.items.slice(0,5);if(!a||!it.length)return;const d=document.createElement("div");d.className="card";d.id="homeNews";d.innerHTML=`<div class="hd" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Latest headlines</h2><button class="btn" data-v="news">All news</button></div><div class="hnews">${it.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.t)}</b><span class="meta"><span>${esc(x.s)}</span><span>·</span><span>${esc(ago(x.d))}</span></span></a>`).join("")}</div>`;a.after(d)};
-loadNews();setInterval(()=>{rTicker();rNews()},60000);
+const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.querySelector(".hero"),a=h&&h.querySelector(".hstats"),it=NEWS.items.slice(0,5);
+  if(hero&&!hero.querySelector(".prev")){const rec=[...D].filter(m=>m.st!=="EXPIRED").sort((x,y)=>String(y.upd||"").localeCompare(String(x.upd||""))).slice(0,3);if(rec.length){const pv=document.createElement("div");pv.className="prev";pv.setAttribute("aria-label","Recently updated measures");pv.innerHTML=rec.map(m=>`<button class="pc" data-id="${m.id}"><span class="r1"><span class="ty ${m.type}">${esc(TYPES[m.type]||m.type)}</span><span class="st s-${m.st}">${esc(STAT[m.st]||m.st)}</span></span><b>${esc(cname(m.imp))} — ${esc(m.pn)}</b><span class="n">${esc(m.rt||"")} · ${esc(m.upd||"")}</span></button>`).join("");hero.appendChild(pv)}}
+  if(!a||!it.length)return;const d=document.createElement("div");d.className="card";d.id="homeNews";d.innerHTML=`<div class="hd" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Latest headlines</h2><button class="btn" data-v="news">All news</button></div><div class="hnews">${it.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.t)}</b><span class="meta"><span>${esc(x.s)}</span><span>·</span><span>${esc(ago(x.d))}</span></span></a>`).join("")}</div>`;a.after(d)};
+try{history.scrollRestoration="manual"}catch(e){}
+let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
+const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
+loadNews().then(_top);setInterval(()=>{rTicker();rNews()},60000);
 }
 </script>
 <script>

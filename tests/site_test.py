@@ -19,7 +19,7 @@ try:
     res.append(('offline loads',pg.locator('.view.on').count()>=1,''));ctx.set_offline(False)
     pg.select_option('#lang','tr');pg.wait_for_timeout(600);pg.reload();pg.wait_for_timeout(1200)
     res.append(('lang persists',pg.eval_on_selector('#lang','e=>e.value')=='tr',''))
-    for f in ['news.json','data.js','wto.js','i18n.js','manifest.webmanifest','legal.html','404.html','sitemap.xml','robots.txt','icons/icon-512.png','fonts/inter-latin.woff2','vendor/xlsx.full.min.js']:
+    for f in ['news.json','data.js','wto.js','i18n.js','manifest.webmanifest','legal.html','404.html','sitemap.xml','robots.txt','icons/icon-512.png','theme.css','fonts/manrope-latin.woff2','exports/steelshield-measures.xlsx','exports/steelshield-news.xlsx','vendor/xlsx.full.min.js']:
       r=pg.request.get(B+f);res.append((f,r.ok,r.status))
     l=ctx.new_page();l.goto(B+'legal.html#privacy');l.wait_for_timeout(600);res.append(('legal opens',l.locator('.lang.on').count()==1,''))
     b.close()
