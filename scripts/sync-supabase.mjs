@@ -40,6 +40,7 @@ async function insert(t, rows, upsertKey) {
 }
 
 const W = {}; new Function("window", fs.readFileSync("data.js", "utf8"))(W);
+new Function("window", fs.readFileSync("wto.js", "utf8"))(W);
 const full = new Map((W.SS_DATA || []).map(m => [String(m.id), m]));
 const measures = read("measures").map(c => ({ id: c[0], notice: s(c[1]), importer: s(c[2]), importer_name: s(c[3]),
   targets: s(c[4]), category: s(c[5]), product: s(c[6]), hs: s(c[7]), type: s(c[8]), duty_min: n(c[9]), duty_max: n(c[10]),
@@ -63,3 +64,7 @@ await insert("company_rates", crates);
 await insert("timeline", tl);
 await insert("wto_cases", wto);
 await insert("news", news, "url");
+
+const metaRows = [["countries", W.SS_COUNTRIES || {}], ["eu_members", W.SS_EU || []], ["wto_meta", W.SS_WTO_META || {}], ["wto_categories", W.SS_WTO_CAT || {}]]
+  .map(([key, value]) => ({ key, value, updated: new Date().toISOString() }));
+await insert("meta", metaRows, "key");

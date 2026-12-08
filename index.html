@@ -725,6 +725,7 @@ async function runSync(){const b1=$("#syncBtn"),b2=$("#syncBtn2");b1.disabled=b2
   const t0=performance.now(),prev=store.get("hashes",{}),next={},src={};let nw=0,up=0,err=[];
   let reloaded=false;
   await loadNews();
+  await sbMeta();
   {const sw=await sbWto();if(sw)WROWS=sw}
   const sbm=await sbMeasures();if(sbm){D.length=0;D.push(...sbm);reloaded=true}else try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const w={};new Function("window",await r.text())(w);
     if(Array.isArray(w.SS_DATA)&&w.SS_DATA.length){D.length=0;D.push(...w.SS_DATA);Object.assign(C,w.SS_COUNTRIES||{});EUM.length=0;EUM.push(...(w.SS_EU||[]));window.SS_CHECKED=w.SS_CHECKED||window.SS_CHECKED;reloaded=true}}catch(e){}
@@ -822,6 +823,9 @@ async function sbMeasures(){try{const a=await sbGet("measures?select=payload&pay
 async function sbWto(){try{const out=[];for(let o=0;o<20000;o+=1000){const a=await sbGet("wto_cases?select=type,reporter,exporter,product_group,in_force_from,init_year,wto_ref&order=id&limit=1000&offset="+o);out.push(...a);if(a.length<1000)break}
   const cat={};for(const[k,v]of Object.entries(window.SS_WTO_CAT||{}))cat[v]=k;
   const r=out.map(x=>({t:x.type==="CVD"?1:0,r:x.reporter,e:x.exporter,c:cat[x.product_group]||"OT",f:x.in_force_from||"",y:+x.init_year||0,n:x.wto_ref||""}));return r.length>=100?r:null}catch(e){return null}}
+async function sbMeta(){try{const a=await sbGet("meta?select=key,value");const m={};for(const x of a)m[x.key]=x.value;
+  if(m.countries&&Object.keys(m.countries).length)Object.assign(C,m.countries);if(Array.isArray(m.eu_members)&&m.eu_members.length){EUM.length=0;EUM.push(...m.eu_members)}
+  if(m.wto_meta&&m.wto_meta.source)window.SS_WTO_META=m.wto_meta;if(m.wto_categories&&Object.keys(m.wto_categories).length)window.SS_WTO_CAT=m.wto_categories;return true}catch(e){return false}}
 async function sbNews(){try{const since=new Date(Date.now()-10*864e5).toISOString();const a=await sbGet("news?select=payload&payload=not.is.null&published=gte."+since+"&order=published.desc&limit=160");const it=a.map(x=>x.payload).filter(Boolean);return it.length?{updated:new Date().toISOString(),items:it}:null}catch(e){return null}}
 async function loadNews(){try{const sn=await sbNews();const r=sn?null:await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(r&&!r.ok)throw 0;const j=sn||await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
 function rTicker(){const t=$("#ticker"),it=NEWS.items.slice(0,14);if(!it.length){t.hidden=true;return}t.hidden=false;const a=(x,h)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${h?' tabindex="-1" aria-hidden="true"':""}><i style="background:${(NCAT[x.c]||NCAT.industry)[1]}"></i>${esc(x.t)} <em>${esc(x.s)}</em></a>`;$("#tkTrack").innerHTML=it.map(x=>a(x)).join("")+it.map(x=>a(x,1)).join("");$("#tkTrack").style.animationDuration=Math.max(50,it.length*9)+"s"}
@@ -839,7 +843,7 @@ const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.queryS
 try{history.scrollRestoration="manual"}catch(e){}
 let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
 const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
-loadNews().then(_top);sbMeasures().then(m=>{if(m){D.length=0;D.push(...m);try{badge();render()}catch(e){}}});sbWto().then(r=>{if(r){WROWS=r;try{render()}catch(e){}}});setInterval(()=>{rTicker();rNews()},60000);
+loadNews().then(_top);sbMeta().then(()=>Promise.all([sbMeasures().then(m=>{if(m){D.length=0;D.push(...m)}}),sbWto().then(r=>{if(r)WROWS=r})])).then(()=>{try{badge();render()}catch(e){}});setInterval(()=>{rTicker();rNews()},60000);
 }
 </script>
 <script>
