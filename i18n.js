@@ -105,3 +105,10 @@ ar:["تابع تدابير الدفاع التجاري للحديد والصلب
 "Stop":{tr:"Durdur",de:"Stopp",fr:"Arrêter",es:"Detener",ru:"Стоп",ar:"إيقاف"},
 "Speed":{tr:"Hız",de:"Tempo",fr:"Vitesse",es:"Velocidad",ru:"Скорость",ar:"السرعة"}};
 Object.keys(A).forEach(function(k){if(window.I18N.K.indexOf(k)>-1)return;window.I18N.K.push(k);["tr","de","fr","es","ru","ar"].forEach(function(l){window.I18N[l].push(A[k][l])})})})();
+
+/* Wall-E strings */
+(function(){var A={"Ask Wall-E":{tr:"Wall-E'ye sor",de:"Wall-E fragen",fr:"Demander à Wall-E",es:"Preguntar a Wall-E",ru:"Спросить Wall-E",ar:"اسأل Wall-E"},
+"Iron & steel assistant":{tr:"Demir çelik asistanı",de:"Eisen- und Stahl-Assistent",fr:"Assistant fer et acier",es:"Asistente de hierro y acero",ru:"Помощник по чёрной металлургии",ar:"مساعد الحديد والصلب"},
+"Send":{tr:"Gönder",de:"Senden",fr:"Envoyer",es:"Enviar",ru:"Отправить",ar:"إرسال"},
+"AI answers can be wrong. Check the official notice. Not legal or customs advice. Do not enter personal or confidential data.":{tr:"Yapay zekâ cevapları hatalı olabilir. Resmî bildirimi kontrol edin. Hukuki veya gümrük danışmanlığı değildir. Kişisel veya gizli veri girmeyin.",de:"KI-Antworten können falsch sein. Prüfen Sie die amtliche Bekanntmachung. Keine Rechts- oder Zollberatung. Geben Sie keine personenbezogenen oder vertraulichen Daten ein.",fr:"Les réponses de l'IA peuvent être erronées. Vérifiez l'avis officiel. Ce n'est pas un conseil juridique ou douanier. Ne saisissez pas de données personnelles ou confidentielles.",es:"Las respuestas de la IA pueden ser erróneas. Consulte el aviso oficial. No es asesoramiento jurídico ni aduanero. No introduzca datos personales ni confidenciales.",ru:"Ответы ИИ могут быть неверными. Проверяйте официальные уведомления. Это не юридическая и не таможенная консультация. Не вводите персональные или конфиденциальные данные.",ar:"قد تكون إجابات الذكاء الاصطناعي خاطئة. تحقق من الإشعار الرسمي. ليست استشارة قانونية أو جمركية. لا تُدخل بيانات شخصية أو سرية."}};
+Object.keys(A).forEach(function(k){if(window.I18N.K.indexOf(k)>-1)return;window.I18N.K.push(k);["tr","de","fr","es","ru","ar"].forEach(function(l){window.I18N[l].push(A[k][l])})})})();
