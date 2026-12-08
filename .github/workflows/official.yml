@@ -1,0 +1,36 @@
+name: Official sources watcher
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: official
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scan official sources
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CANDIDATES_MD: ${{ runner.temp }}/candidates.md
+        run: node scripts/watch-official.mjs
+      - name: Update review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATES_MD: ${{ runner.temp }}/candidates.md
+        run: |
+          gh label create review --color 0E8A16 2>/dev/null || true
+          n=$(gh issue list --label review --state open --json number --jq '.[0].number // empty')
+          if [ -s "$CANDIDATES_MD" ]; then
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file "$CANDIDATES_MD"
+            else gh issue create --title "Resmî kaynak adayları: inceleme bekliyor" --label review --body-file "$CANDIDATES_MD"; fi
+          elif [ -n "$n" ]; then gh issue close "$n" --comment "Bekleyen aday kalmadı."; fi

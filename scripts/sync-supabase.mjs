@@ -68,3 +68,6 @@ await insert("news", news, "url");
 const metaRows = [["countries", W.SS_COUNTRIES || {}], ["eu_members", W.SS_EU || []], ["wto_meta", W.SS_WTO_META || {}], ["wto_categories", W.SS_WTO_CAT || {}]]
   .map(([key, value]) => ({ key, value, updated: new Date().toISOString() }));
 await insert("meta", metaRows, "key");
+
+await insert("health", [{ job: "hourly", ok: true, finished_at: new Date().toISOString(),
+  detail: { measures: measures.length, company_rates: crates.length, timeline: tl.length, wto_cases: wto.length, news: news.length } }], "job");

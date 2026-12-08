@@ -1,0 +1,40 @@
+name: Daily Supabase backup
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Backup
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/backup-supabase.mjs
+      - name: Commit backup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backups
+          git diff --cached --quiet || (git commit -m "Daily Supabase backup" && git pull --rebase -q && git push)
+      - name: Open issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --label backup-failed --state open --json number --jq length)
+          if [ "$n" = "0" ]; then
+            gh label create backup-failed --color B60205 2>/dev/null || true
+            gh issue create --title "Günlük Supabase yedeği başarısız" --label backup-failed --body "Çalışma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

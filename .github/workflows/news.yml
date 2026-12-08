@@ -7,6 +7,7 @@ on:
     paths: ["data.js", "wto.js", "scripts/**"]
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: news
   cancel-in-progress: false
@@ -21,14 +22,34 @@ jobs:
       - run: node scripts/fetch-news.mjs
       - run: npm install --no-save --no-audit --no-fund xlsx@0.18.5
       - run: node scripts/build-exports.mjs
-      - name: Supabase senkronu
-        env:
-          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: node scripts/sync-supabase.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add news.json exports
           git diff --cached --quiet || (git commit -m "Update news and exports" && git pull --rebase -q && git push)
+      - name: Supabase senkronu
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/sync-supabase.mjs
+      - name: Close failure issues
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label update-failed --state open --json number --jq '.[].number'); do gh issue close "$n" --comment "Güncelleme yeniden başarılı."; done
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/report-failure.mjs
+          n=$(gh issue list --label update-failed --state open --json number --jq length)
+          if [ "$n" = "0" ]; then
+            gh label create update-failed --color B60205 2>/dev/null || true
+            gh issue create --title "Saatlik veri güncellemesi başarısız" --label update-failed --body "Çalışma: $RUN_URL"
+          fi
