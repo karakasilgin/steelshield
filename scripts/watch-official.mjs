@@ -24,38 +24,29 @@ export function parseFederalRegister(json) {
   return out;
 }
 
-export const OFFICIAL_HOSTS = /(^|\.)(eur-lex\.europa\.eu|trade\.ec\.europa\.eu|taxation-customs\.ec\.europa\.eu|resmigazete\.gov\.tr|ticaret\.gov\.tr|wto\.org|trade\.gov|usitc\.gov|ustr\.gov|cbp\.gov|whitehouse\.gov|gov\.uk)$/i;
 const tag = (x, n) => (x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, "i")) || [, ""])[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-// Google News RSS: yalnizca <source url="..."> alani resmi bir alan adiysa kabul edilir.
-export function parseGnOfficial(xml, label) {
+// Dogrudan resmi RSS (ornegin WTO). Yalnizca beklenen alan adindaki baglantilar kabul edilir.
+export function parseOfficialRss(xml, label, hostRe) {
   const out = [];
   for (const m of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/gi)) {
-    const x = m[1];
-    const su = (x.match(/<source[^>]*url="([^"]+)"/i) || [, ""])[1];
-    let host = ""; try { host = new URL(su).hostname; } catch {}
-    if (!host || !OFFICIAL_HOSTS.test(host)) continue;
-    let title = tag(x, "title"); const link = tag(x, "link"); const dt = new Date(tag(x, "pubDate"));
-    const sn = tag(x, "source"); if (sn && title.endsWith(" - " + sn)) title = title.slice(0, -(sn.length + 3)).trim();
-    const kw = relevance(title);
-    if (!kw || !/^https:\/\//.test(link) || isNaN(dt)) continue;
-    out.push({ source: label, ext_id: link.slice(-120), title: title.slice(0, 300), url: link, published: dt.toISOString(), summary: `Kaynak: ${host}`, keywords: kw });
+    const x = m[1], title = tag(x, "title"), link = tag(x, "link"), dt = new Date(tag(x, "pubDate"));
+    let host = ""; try { host = new URL(link).hostname; } catch {}
+    const desc = tag(x, "description").replace(/<[^>]+>/g, " ");
+    const kw = relevance(title + " " + desc);
+    if (!kw || !hostRe.test(host) || isNaN(dt)) continue;
+    out.push({ source: label, ext_id: link.slice(-120), title: title.slice(0, 300), url: link, published: dt.toISOString(), summary: desc.trim().slice(0, 600) || null, keywords: kw });
   }
   return out;
 }
 
 const UA = { "user-agent": "Mozilla/5.0 (SteelShield watcher; +https://github.com/karakasilgin/steelshield)" };
 const since = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
-function gn(q, tr) { return `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:14d")}&${tr ? "hl=tr&gl=TR&ceid=TR:tr" : "hl=en-US&gl=US&ceid=US:en"}`; }
 
 export const SOURCES = [
   { id: "federal-register:ita", kind: "fr", url: `https://www.federalregister.gov/api/v1/documents.json?per_page=100&order=newest&conditions[term]=steel&conditions[agencies][]=international-trade-administration&conditions[publication_date][gte]=${since(14)}` },
   { id: "federal-register:itc", kind: "fr", url: `https://www.federalregister.gov/api/v1/documents.json?per_page=100&order=newest&conditions[term]=steel&conditions[agencies][]=international-trade-commission&conditions[publication_date][gte]=${since(14)}` },
   { id: "federal-register:presidential", kind: "fr", url: `https://www.federalregister.gov/api/v1/documents.json?per_page=50&order=newest&conditions[term]=steel&conditions[type][]=PRESDOCU&conditions[publication_date][gte]=${since(30)}` },
-  { id: "eu-official", kind: "gn", label: "eu-official", url: gn('site:eur-lex.europa.eu steel (anti-dumping OR safeguard OR countervailing)', false) },
-  { id: "eu-trade", kind: "gn", label: "eu-official", url: gn('site:trade.ec.europa.eu steel (anti-dumping OR safeguard OR quota)', false) },
-  { id: "tr-resmigazete", kind: "gn", label: "tr-official", url: gn('site:resmigazete.gov.tr çelik (damping OR korunma OR "telafi edici")', true) },
-  { id: "tr-ticaret", kind: "gn", label: "tr-official", url: gn('site:ticaret.gov.tr çelik (damping OR korunma OR "telafi edici")', true) },
-  { id: "wto", kind: "gn", label: "wto", url: gn('site:wto.org steel (anti-dumping OR safeguard OR countervailing)', false) },
+  { id: "wto-news", kind: "rss", label: "wto", host: /(^|\.)wto\.org$/i, url: "https://www.wto.org/library/rss/latest_news_e.xml" },
 ];
 
 async function main() {
@@ -67,7 +58,7 @@ async function main() {
     try {
       const r = await fetch(s.url, { headers: UA, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      const items = s.kind === "fr" ? parseFederalRegister(await r.json()) : parseGnOfficial(await r.text(), s.label);
+      const items = s.kind === "fr" ? parseFederalRegister(await r.json()) : parseOfficialRss(await r.text(), s.label, s.host);
       for (const c of items) found.set(c.source + "|" + c.ext_id, c);
       report.push(`${s.id}: ${items.length}`);
     } catch (e) { report.push(`${s.id}: HATA ${String(e).slice(0, 80)}`); }

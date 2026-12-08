@@ -33,6 +33,13 @@ jobs:
           SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/sync-supabase.mjs
+      - name: Kullanici uyarilari
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        run: node scripts/match-alerts.mjs
       - name: Close failure issues
         if: success()
         env:

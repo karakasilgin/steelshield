@@ -302,6 +302,7 @@ summary{min-height:44px;align-items:center}
 </section>
 
 <section class="view" id="v-alerts">
+  <div class="card" id="acct" style="margin-bottom:16px"></div>
   <div class="g2">
     <div class="card"><div class="hd"><h2>Rule builder</h2></div>
       <div class="form">
@@ -347,6 +348,7 @@ summary{min-height:44px;align-items:center}
 <div class="tip" id="tip"></div>
 <div class="toasts" id="toasts"></div>
 
+<script>(function(){try{var h=location.hash;if(h.indexOf("access_token=")<0)return;var p=new URLSearchParams(h.slice(1)),at=p.get("access_token");if(!at)return;var em="";try{em=JSON.parse(atob(at.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email||""}catch(e){}localStorage.setItem("ss2_auth",JSON.stringify({access_token:at,refresh_token:p.get("refresh_token"),expires_at:Math.floor(Date.now()/1e3)+(+p.get("expires_in")||3600),email:em}));history.replaceState(null,"",location.pathname+"#alerts")}catch(e){}})()</script>
 <script src="data.js"></script>
 <script src="wto.js"></script>
 <script src="i18n.js"></script>
@@ -710,12 +712,12 @@ function triggered(){const out=[];for(const r of rules.filter(r=>r.on))for(const
 function badge(){const n=triggered().filter(x=>!readSet.has(x.k)).length;$("#unread").hidden=!n;$("#unread").textContent=n}
 function alertOpts(){const cs=Object.keys(C).filter(c=>c!=="ALL").sort((a,b)=>cname(a).localeCompare(cname(b)));const o=cs.map(c=>`<option value="${c}">${esc(cname(c))}</option>`).join("");
   if(!$("#aO").options.length){$("#aO").innerHTML=`<option value="">Any</option>`+o;$("#aI").innerHTML=`<option value="">Any</option>`+o;$("#aP").innerHTML=`<option value="">Any</option>`+Object.entries(CATS).map(([k,l])=>`<option value="${k}">${l}</option>`).join("");$("#aT").innerHTML=`<option value="">Any new investigation or duty change</option>`+Object.entries(TYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}}
-function rAlerts(){alertOpts();
+function rAlerts(){alertOpts();try{rAcct()}catch(e){}
   $("#rules").innerHTML=rules.length?rules.map(r=>`<div class="notif"><button class="switch ${r.on?"on":""}" data-tog="${r.id}" aria-label="Toggle rule"></button><div><b>${esc(r.name)}</b><div class="note">${[r.o&&"Origin: "+cname(r.o),r.i&&"Imposing: "+cname(r.i),r.p&&"Product: "+CATS[r.p],r.h&&"HS: "+r.h+"*",r.t?TYPES[r.t]:"Any action"].filter(Boolean).map(esc).join(" | ")}</div></div><button class="btn" data-del="${r.id}">Delete</button></div>`).join(""):'<p class="empty">No rules yet.</p>';
   const tr=triggered();
   $("#notifs").innerHTML=tr.length?tr.map(x=>`<div class="notif ${readSet.has(x.k)?"":"u"}"><span class="dotu"></span><div><div>${esc(x.m.tl[x.m.tl.length-1][1])} — ${esc(x.m.pn)}</div><div class="note m">${x.m.upd} · ${esc(x.r.name)} · ${esc(cname(x.m.imp))}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end"><button class="btn" data-id="${x.m.id}">Open case</button>${readSet.has(x.k)?"":`<button class="btn" data-read="${x.k}">Mark read</button>`}</div></div>`).join(""):'<p class="empty">No triggered alerts for active rules in the last 60 days.</p>';
   badge()}
-const saveRules=()=>{store.set("rules",rules);store.set("read",[...readSet])};
+const saveRules=()=>{store.set("rules",rules);store.set("read",[...readSet]);accAuto()};
 
 /* ---------- pipeline / sync (real diff engine over dataset) ---------- */
 let logs=store.get("logs",[]);
@@ -827,11 +829,37 @@ async function sbWto(){try{const out=[];for(let o=0;o<20000;o+=1000){const a=awa
 async function sbMeta(){try{const a=await sbGet("meta?select=key,value");const m={};for(const x of a)m[x.key]=x.value;
   if(m.countries&&Object.keys(m.countries).length)Object.assign(C,m.countries);if(Array.isArray(m.eu_members)&&m.eu_members.length){EUM.length=0;EUM.push(...m.eu_members)}
   if(m.wto_meta&&m.wto_meta.source)window.SS_WTO_META=m.wto_meta;if(m.wto_categories&&Object.keys(m.wto_categories).length)window.SS_WTO_CAT=m.wto_categories;return true}catch(e){return false}}
-let HEALTH=null;
+var HEALTH=null;
 async function sbHealth(){try{const a=await sbGet("health?select=job,ok,finished_at&job=eq.hourly");HEALTH=a[0]||null}catch(e){HEALTH=null}healthPill()}
 function healthPill(){if(!HEALTH)return false;const mins=Math.round((Date.now()-new Date(HEALTH.finished_at))/6e4),stale=mins>180,bad=!HEALTH.ok||stale;
   $("#lastTxt").textContent=!HEALTH.ok?"Update failed · "+mins+" min ago":(stale?"Data stale · ":"Live data · ")+(mins<1?"just now":mins<120?mins+" min ago":Math.round(mins/60)+" h ago");
   $("#dot").style.background=bad?"var(--crim)":"var(--emr)";$("#lastBadge").title=bad?"The hourly update has not completed recently. Data shown may be out of date.":"Hourly update completed";return true}
+const AUTH={get(){try{return JSON.parse(localStorage.getItem("ss2_auth")||"null")}catch(e){return null}},set(v){try{v?localStorage.setItem("ss2_auth",JSON.stringify(v)):localStorage.removeItem("ss2_auth")}catch(e){}}};
+async function authRefresh(){const a=AUTH.get();if(!a||!a.refresh_token){AUTH.set(null);return null}try{const r=await fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:a.refresh_token})});if(!r.ok)throw 0;const j=await r.json();const n={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1e3)+j.expires_in,email:(j.user&&j.user.email)||a.email};AUTH.set(n);return n}catch(e){AUTH.set(null);return null}}
+async function authFetch(path,opt={}){let a=AUTH.get();if(!a)throw new Error("Signed out");if(a.expires_at-60<Date.now()/1e3)a=await authRefresh();if(!a)throw new Error("Session expired, sign in again");const go=tk=>fetch(SB+"/rest/v1/"+path,{...opt,headers:{apikey:SBK,Authorization:"Bearer "+tk,"Content-Type":"application/json",...(opt.headers||{})}});let r=await go(a.access_token);if(r.status===401){a=await authRefresh();if(!a)throw new Error("Session expired, sign in again");r=await go(a.access_token)}if(!r.ok)throw new Error("HTTP "+r.status);return r.status===204?null:await r.json().catch(()=>null)}
+async function authSend(email){const r=await fetch(SB+"/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({email,create_user:true})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||"HTTP "+r.status)}}
+var ACC={mail:true,notes:[],busy:false,msg:""};
+const rulesToRows=()=>rules.map(r=>({name:String(r.name||"Rule").slice(0,80),o:r.o||null,i:r.i||null,p:r.p||null,h:r.h||null,t:r.t||null,active:!!r.on}));
+async function accUp(){await authFetch("watches?id=gt.0",{method:"DELETE"});const rows=rulesToRows();if(rows.length)await authFetch("watches",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(rows)});return rows.length}
+async function accDown(){const a=await authFetch("watches?select=name,o,i,p,h,t,active&order=id");if(!Array.isArray(a))return 0;rules=a.map((w,k)=>({id:Date.now()+k,name:w.name,o:w.o||"",i:w.i||"",p:w.p||"",h:w.h||"",t:w.t||"",on:w.active}));store.set("rules",rules);return a.length}
+async function accLoad(){if(!AUTH.get()){rAcct();return}try{const p=await authFetch("prefs?select=email_alerts");ACC.mail=!(p&&p[0]&&p[0].email_alerts===false);ACC.notes=await authFetch("notifications?select=id,title,url,created,read&order=created.desc&limit=30")||[]}catch(e){ACC.msg=String(e.message||e)}rAcct()}
+let accTimer=0;const accAuto=()=>{if(!AUTH.get())return;clearTimeout(accTimer);accTimer=setTimeout(()=>accUp().catch(()=>{}),900)};
+function rAcct(){const el=$("#acct");if(!el)return;const a=AUTH.get();
+  if(!a){el.innerHTML=`<div class="hd"><h2>Account &amp; email alerts</h2></div><p class="note">Sign in with your email to keep your watchlist rules on every device and get an email when a new measure matches. No password: we send you a sign-in link.</p><div class="form"><label>Email<input id="acE" type="email" autocomplete="email" placeholder="you@company.com"></label></div><button class="btn pri" id="acIn" style="margin-top:12px"${ACC.busy?" disabled":""}>Send sign-in link</button><p class="note" id="acMsg">${esc(ACC.msg)}</p>`;return}
+  el.innerHTML=`<div class="hd"><h2>Account &amp; email alerts</h2><button class="btn" id="acOut">Sign out</button></div><p class="note">Signed in as <b>${esc(a.email||"your account")}</b>. Rule changes are saved to your account automatically.</p>
+  <div class="notif"><button class="switch ${ACC.mail?"on":""}" id="acMail" aria-label="Email alerts"></button><div><b>Email me new alerts</b><div class="note">One digest email per hourly update, only when a rule matches something new.</div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="acUp">Save rules to account</button><button class="btn" id="acDown">Load rules from account</button></div>
+  <p class="note" id="acMsg">${esc(ACC.msg)}</p>
+  <h3 style="font-size:13px;margin:14px 0 6px">Account notifications</h3>${ACC.notes.length?ACC.notes.map(n=>`<div class="notif ${n.read?"":"u"}"><span class="dotu"></span><div><div>${esc(n.title)}</div><div class="note m">${esc((n.created||"").slice(0,10))}${n.url&&okU(n.url)?` · <a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">official source</a>`:""}</div></div>${n.read?"":`<button class="btn" data-nread="${n.id}">Mark read</button>`}</div>`).join(""):`<p class="note">Nothing yet. Matches appear here after the next hourly update.</p>`}`}
+$("#acct").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const say=m=>{ACC.msg=m;rAcct()};
+  try{
+  if(b.id==="acIn"){const em=($("#acE").value||"").trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say("Enter a valid email address.");ACC.busy=true;rAcct();try{await authSend(em);ACC.busy=false;say("Sign-in link sent. Open it from this device's inbox, then come back here.")}catch(x){ACC.busy=false;say("Could not send the link: "+x.message)}}
+  else if(b.id==="acOut"){AUTH.set(null);ACC={mail:true,notes:[],busy:false,msg:""};rAcct()}
+  else if(b.id==="acMail"){const v=!ACC.mail;await authFetch("prefs?on_conflict=user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{email_alerts:v,updated:new Date().toISOString()}])});ACC.mail=v;say(v?"Email alerts on.":"Email alerts off.")}
+  else if(b.id==="acUp"){const n=await accUp();say(n+" rule(s) saved to your account.")}
+  else if(b.id==="acDown"){const n=await accDown();rAlerts();say(n+" rule(s) loaded from your account.")}
+  else if(b.dataset.nread){await authFetch("notifications?id=eq."+encodeURIComponent(b.dataset.nread),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({read:true})});const n=ACC.notes.find(x=>String(x.id)===b.dataset.nread);if(n)n.read=true;rAcct()}
+  }catch(x){say("Error: "+x.message)}});
 async function sbNews(){try{const since=new Date(Date.now()-10*864e5).toISOString();const a=await sbGet("news?select=payload&payload=not.is.null&published=gte."+since+"&order=published.desc&limit=160");const it=a.map(x=>x.payload).filter(Boolean);return it.length?{updated:new Date().toISOString(),items:it}:null}catch(e){return null}}
 async function loadNews(){try{const sn=await sbNews();const r=sn?null:await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(r&&!r.ok)throw 0;const j=sn||await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
 function rTicker(){const t=$("#ticker"),it=NEWS.items.slice(0,14);if(!it.length){t.hidden=true;return}t.hidden=false;const a=(x,h)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${h?' tabindex="-1" aria-hidden="true"':""}><i style="background:${(NCAT[x.c]||NCAT.industry)[1]}"></i>${esc(x.t)} <em>${esc(x.s)}</em></a>`;$("#tkTrack").innerHTML=it.map(x=>a(x)).join("")+it.map(x=>a(x,1)).join("");$("#tkTrack").style.animationDuration=Math.max(50,it.length*9)+"s"}
@@ -849,7 +877,7 @@ const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.queryS
 try{history.scrollRestoration="manual"}catch(e){}
 let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
 const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
-loadNews().then(_top);sbHealth();sbMeta().then(()=>Promise.all([sbMeasures().then(m=>{if(m){D.length=0;D.push(...m)}}),sbWto().then(r=>{if(r)WROWS=r})])).then(()=>{try{badge();render()}catch(e){}});setInterval(()=>{rTicker();rNews();healthPill()},60000);
+loadNews().then(_top);sbHealth();accLoad();sbMeta().then(()=>Promise.all([sbMeasures().then(m=>{if(m){D.length=0;D.push(...m)}}),sbWto().then(r=>{if(r)WROWS=r})])).then(()=>{try{badge();render()}catch(e){}});setInterval(()=>{rTicker();rNews();healthPill()},60000);
 }
 </script>
 <script>

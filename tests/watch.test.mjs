@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { relevance, parseFederalRegister, parseGnOfficial } from "../scripts/watch-official.mjs";
+import { relevance, parseFederalRegister, parseOfficialRss } from "../scripts/watch-official.mjs";
 
 test("relevance: needs steel word AND trade-action word", () => {
   assert.ok(relevance("Welded line pipe from Türkiye: continuation of countervailing duty order"));
@@ -16,10 +16,9 @@ test("federal register: keeps steel trade notices, drops unrelated, requires off
   assert.equal(r.length, 1); assert.equal(r[0].ext_id, "2026-24862"); assert.equal(r[0].source, "federal-register");
   assert.ok(r[0].keywords.includes("countervailing"));
 });
-test("google news official: accepts only official source hosts", () => {
-  const item = (host, title) => `<item><title>${title} - Src</title><link>https://news.google.com/rss/articles/${host}</link><pubDate>Mon, 08 Dec 2026 10:00:00 GMT</pubDate><source url="https://${host}">Src</source></item>`;
-  const xml = `<rss><channel>${item("eur-lex.europa.eu", "Steel safeguard quota regulation")}${item("random-blog.com", "Steel safeguard quota regulation")}${item("www.resmigazete.gov.tr", "Çelik damping soruşturması tebliği")}${item("wto.org", "Football results")}</channel></rss>`;
-  const r = parseGnOfficial(xml, "x");
-  assert.equal(r.length, 2);
-  assert.deepEqual(r.map(x => x.url.split("/").pop()).sort(), ["eur-lex.europa.eu", "www.resmigazete.gov.tr"]);
+test("official rss: keeps steel trade items on the expected host only", () => {
+  const item = (link, title, d = "") => `<item><title>${title}</title><link>${link}</link><description>${d}</description><pubDate>Mon, 08 Dec 2026 10:00:00 GMT</pubDate></item>`;
+  const xml = `<rss><channel>${item("https://www.wto.org/english/news_e/a.htm", "Canada initiates safeguard investigation on steel wire")}${item("https://www.wto.org/english/news_e/b.htm", "Zimbabwe initiates safeguard investigation on pasta products")}${item("https://evil.example/c.htm", "Steel safeguard quota review")}</channel></rss>`;
+  const r = parseOfficialRss(xml, "wto", /(^|\.)wto\.org$/i);
+  assert.equal(r.length, 1); assert.match(r[0].url, /a\.htm$/); assert.equal(r[0].source, "wto");
 });
