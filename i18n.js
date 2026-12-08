@@ -98,3 +98,10 @@ ar:["تابع تدابير الدفاع التجاري للحديد والصلب
 "كيف أستخدمه على الهاتف؟","أضِف الصفحة إلى الشاشة الرئيسية من المتصفح؛ فهي تجلب البيانات الحالية تلقائيًا. ومشروع APK لأندرويد جاهز أيضًا لكنه يحتاج إلى بنائه على حاسوب.",
 "هل أنت مستعد للبدء؟","تصفّح التدابير"]
 };
+/* read-aloud strings */
+(function(){var A={"Listen to headlines":{tr:"Başlıkları dinle",de:"Schlagzeilen anhören",fr:"Écouter les titres",es:"Escuchar titulares",ru:"Слушать заголовки",ar:"استمع إلى العناوين"},
+"Pause":{tr:"Duraklat",de:"Pause",fr:"Pause",es:"Pausa",ru:"Пауза",ar:"إيقاف مؤقت"},
+"Resume":{tr:"Devam et",de:"Fortsetzen",fr:"Reprendre",es:"Reanudar",ru:"Продолжить",ar:"استئناف"},
+"Stop":{tr:"Durdur",de:"Stopp",fr:"Arrêter",es:"Detener",ru:"Стоп",ar:"إيقاف"},
+"Speed":{tr:"Hız",de:"Tempo",fr:"Vitesse",es:"Velocidad",ru:"Скорость",ar:"السرعة"}};
+Object.keys(A).forEach(function(k){if(window.I18N.K.indexOf(k)>-1)return;window.I18N.K.push(k);["tr","de","fr","es","ru","ar"].forEach(function(l){window.I18N[l].push(A[k][l])})})})();
