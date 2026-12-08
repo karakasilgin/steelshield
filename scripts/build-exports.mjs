@@ -20,7 +20,17 @@ function sheet(rows, header, widths, linkCol) {
   if (linkCol != null) rows.forEach((r, i) => { const u = r[linkCol]; if (/^https?:\/\//.test(u)) { const c = ws[XLSX.utils.encode_cell({ r: i + 1, c: linkCol })]; if (c) c.l = { Target: u }; } });
   return ws;
 }
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function writeCsv(sheets) {
+  fs.mkdirSync("exports/csv", { recursive: true });
+  for (const [n, ws] of sheets) {
+    if (n === "About") continue;
+    const f = `exports/csv/${slug(n)}.csv`, csv = XLSX.utils.sheet_to_csv(ws);
+    if (!fs.existsSync(f) || read(f) !== csv) { fs.writeFileSync(f, csv); console.log(f, "written"); }
+  }
+}
 function write(name, key, sheets, payload) {
+  writeCsv(sheets);
   const h = sha(payload);
   const file = `exports/${name}`;
   if (hashes[key] === h && fs.existsSync(file)) { console.log(name, "unchanged"); return; }
