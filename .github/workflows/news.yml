@@ -21,6 +21,11 @@ jobs:
       - run: node scripts/fetch-news.mjs
       - run: npm install --no-save --no-audit --no-fund xlsx@0.18.5
       - run: node scripts/build-exports.mjs
+      - name: Supabase senkronu
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/sync-supabase.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
