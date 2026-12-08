@@ -1,5 +1,5 @@
 /* SteelShield service worker. Bump VERSION when shipping new app files. Data files are network-first so Sync now always sees fresh data. */
-const VERSION="v4";const SHELL="ss-shell-"+VERSION,DATA="ss-data";
+const VERSION="v5";const SHELL="ss-shell-"+VERSION,DATA="ss-data";
 const ASSETS=["./","index.html","legal.html","manifest.webmanifest","fonts/fonts.css","theme.css","fonts/manrope-latin.woff2","fonts/manrope-latin-ext.woff2","fonts/manrope-cyrillic.woff2","fonts/mono-latin.woff2","fonts/mono-cyrillic.woff2","vendor/xlsx.full.min.js","i18n.js","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("ss-shell-")&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

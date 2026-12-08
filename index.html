@@ -16,7 +16,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="SteelShield"><meta property="og:title" content="SteelShield — iron &amp; steel trade-defense monitor"><meta property="og:description" content="AD, CVD, safeguard/TRQ, Section 232 and CBAM measures with source links and a landed-cost simulator."><meta property="og:url" content="https://karakasilgin.github.io/steelshield/"><meta property="og:image" content="https://karakasilgin.github.io/steelshield/icons/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://czxfvpoatuvqmxboqdtp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <noscript><style>.noscript{display:block!important}</style></noscript>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -725,7 +725,7 @@ async function runSync(){const b1=$("#syncBtn"),b2=$("#syncBtn2");b1.disabled=b2
   const t0=performance.now(),prev=store.get("hashes",{}),next={},src={};let nw=0,up=0,err=[];
   let reloaded=false;
   await loadNews();
-  try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const w={};new Function("window",await r.text())(w);
+  const sbm=await sbMeasures();if(sbm){D.length=0;D.push(...sbm);reloaded=true}else try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const w={};new Function("window",await r.text())(w);
     if(Array.isArray(w.SS_DATA)&&w.SS_DATA.length){D.length=0;D.push(...w.SS_DATA);Object.assign(C,w.SS_COUNTRIES||{});EUM.length=0;EUM.push(...(w.SS_EU||[]));window.SS_CHECKED=w.SS_CHECKED||window.SS_CHECKED;reloaded=true}}catch(e){}
   try{for(const m of D){const h=await sha(canon(m));next[m.id]=h;const k=m.ag;src[k]=src[k]||{scanned:0,new:0,updated:0};src[k].scanned++;if(!prev[m.id]){nw++;src[k].new++}else if(prev[m.id]!==h){up++;src[k].updated++}}}catch(e){err.push(String(e))}
   await new Promise(r=>setTimeout(r,350));
@@ -815,7 +815,11 @@ let NEWS={updated:null,items:[]};const NS={c:"all",l:"all",q:"",n:30};
 const NCAT={trade:["Trade defense","var(--crim)"],prices:["Prices","var(--amb)"],cbam:["CBAM","var(--emr)"],industry:["Industry","var(--cob)"]};
 const okU=u=>/^https:\/\//.test(u||"");
 function ago(iso){const s=(new Date(iso)-Date.now())/1000,a=Math.abs(s);let v,u;if(a<3600){v=Math.round(s/60);u="minute"}else if(a<86400){v=Math.round(s/3600);u="hour"}else{v=Math.round(s/86400);u="day"}try{return new Intl.RelativeTimeFormat(typeof LG==="string"?LG:"en",{numeric:"auto"}).format(v,u)}catch(e){return new Date(iso).toLocaleDateString()}}
-async function loadNews(){try{const r=await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
+const SB="https://czxfvpoatuvqmxboqdtp.supabase.co",SBK="sb_publishable_NbE8hdfiX60xTUIuxVjx3g_olTKUwy0";
+async function sbGet(q){const r=await fetch(SB+"/rest/v1/"+q,{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function sbMeasures(){try{const a=await sbGet("measures?select=payload&payload=not.is.null&order=id");const m=a.map(x=>x.payload).filter(x=>x&&x.id!=null&&Array.isArray(x.tgt));return m.length>=10?m:null}catch(e){return null}}
+async function sbNews(){try{const since=new Date(Date.now()-10*864e5).toISOString();const a=await sbGet("news?select=payload&payload=not.is.null&published=gte."+since+"&order=published.desc&limit=160");const it=a.map(x=>x.payload).filter(Boolean);return it.length?{updated:new Date().toISOString(),items:it}:null}catch(e){return null}}
+async function loadNews(){try{const sn=await sbNews();const r=sn?null:await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(r&&!r.ok)throw 0;const j=sn||await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
 function rTicker(){const t=$("#ticker"),it=NEWS.items.slice(0,14);if(!it.length){t.hidden=true;return}t.hidden=false;const a=(x,h)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${h?' tabindex="-1" aria-hidden="true"':""}><i style="background:${(NCAT[x.c]||NCAT.industry)[1]}"></i>${esc(x.t)} <em>${esc(x.s)}</em></a>`;$("#tkTrack").innerHTML=it.map(x=>a(x)).join("")+it.map(x=>a(x,1)).join("");$("#tkTrack").style.animationDuration=Math.max(50,it.length*9)+"s"}
 function nItems(){const q=NS.q.trim().toLowerCase();return NEWS.items.filter(x=>(NS.c==="all"||x.c===NS.c)&&(NS.l==="all"||x.l===NS.l)&&(!q||(x.t+" "+x.s).toLowerCase().includes(q)))}
 function rNews(){const el=$("#newsBody");if(!el)return;const u=$("#newsUpd");if(NEWS.updated){u.hidden=false;$("#newsAgo").textContent=ago(NEWS.updated)}else u.hidden=true;
@@ -831,7 +835,7 @@ const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.queryS
 try{history.scrollRestoration="manual"}catch(e){}
 let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
 const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
-loadNews().then(_top);setInterval(()=>{rTicker();rNews()},60000);
+loadNews().then(_top);sbMeasures().then(m=>{if(m){D.length=0;D.push(...m);try{badge();render()}catch(e){}}});setInterval(()=>{rTicker();rNews()},60000);
 }
 </script>
 <script>

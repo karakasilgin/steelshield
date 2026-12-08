@@ -39,10 +39,12 @@ async function insert(t, rows, upsertKey) {
   console.log(t, rows.length);
 }
 
+const W = {}; new Function("window", fs.readFileSync("data.js", "utf8"))(W);
+const full = new Map((W.SS_DATA || []).map(m => [String(m.id), m]));
 const measures = read("measures").map(c => ({ id: c[0], notice: s(c[1]), importer: s(c[2]), importer_name: s(c[3]),
   targets: s(c[4]), category: s(c[5]), product: s(c[6]), hs: s(c[7]), type: s(c[8]), duty_min: n(c[9]), duty_max: n(c[10]),
   rate_text: s(c[11]), status: s(c[12]), effective: d(c[13]), expiry: d(c[14]), updated: d(c[15]), agency: s(c[16]),
-  source_link: s(c[17]), summary: s(c[18]) }));
+  source_link: s(c[17]), summary: s(c[18]), payload: full.get(String(c[0])) || null }));
 const ids = new Set(measures.map(m => m.id));
 const crates = read("company-rates").filter(c => ids.has(c[0])).map(c => ({ measure_id: c[0], notice: s(c[1]), importer: s(c[2]),
   entity: s(c[3]), origin: s(c[4]), rate: s(c[5]), all_others: s(c[6]), other_fields: s(c[7]) }));
@@ -50,8 +52,9 @@ const tl = read("timeline").filter(c => ids.has(c[0])).map(c => ({ measure_id: c
 const wto = read("wto-cases").map(c => ({ type: s(c[0]), reporter: s(c[1]), exporter: s(c[2]), product_group: s(c[3]),
   in_force_from: d(c[4]), to_date: d(c[5]), init_year: n(c[6]) == null ? null : Math.trunc(n(c[6])), wto_ref: s(c[7]) }));
 const seen = new Set();
-const news = read("news").map(c => ({ published: ts(c[0]), category: s(c[1]), lang: s(c[2]), headline: s(c[3]), publisher: s(c[4]),
-  url: s(c[5]), collected: ts(c[6]) })).filter(x => x.url && x.published && x.headline && !seen.has(x.url) && seen.add(x.url));
+const nj = JSON.parse(fs.readFileSync("news.json", "utf8")).items || [];
+const news = nj.map(x => ({ published: x.d, category: x.c, lang: (x.l || "").toUpperCase(), headline: x.t, publisher: x.s,
+  url: x.u, payload: x })).filter(x => x.url && x.published && x.headline && !seen.has(x.url) && seen.add(x.url));
 
 // Kucuk tablolar: tamamen yenile. Haberler: upsert (arsiv birikir).
 await del("timeline"); await del("company_rates"); await del("wto_cases");
