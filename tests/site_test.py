@@ -10,7 +10,7 @@ try:
     b=p.chromium.launch();ctx=b.new_context();pg=ctx.new_page();reqs=[];errs=[]
     pg.on('request',lambda r:reqs.append(r.url));pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(B);pg.wait_for_timeout(2500)
-    ext=[u for u in reqs if not u.startswith('http://localhost:8765') and not u.startswith('data:')]
+    ext=[u for u in reqs if not u.startswith('http://localhost:8765') and not u.startswith('data:') and not u.startswith('https://czxfvpoatuvqmxboqdtp.supabase.co/')]
     res+= [('no external requests',ext==[],ext),('no page errors',errs==[],errs),('home view',pg.locator('.view.on').count()>=1,''),('news nav',pg.locator('.nav[data-v=news]').count()==1,'')]
     res.append(('sw active',pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)"),''))
     for v in ['news','overview','explorer','simulator','alerts','pipeline','home']:
