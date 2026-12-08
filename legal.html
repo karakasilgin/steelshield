@@ -62,8 +62,7 @@ h1{font-size:30px;margin:8px 0 4px}h2{font-size:21px;margin:34px 0 8px;scroll-ma
 </div>
 </main>
 <script>
-/* >>> FILL IN before launch (see README-DEPLOY.md): operator name, contact, governing law, hosting provider <<< */
-var OP={name:"[Operator name / İşletmeci adı]",email:"[contact@your-domain]",law:"[Governing law and courts / Uygulanacak hukuk ve mahkeme]",host:"[Hosting provider / Barındırma sağlayıcısı]"};
+var OP={name:"karakasilgin (GitHub)",email:"github.com/karakasilgin/steelshield/issues",law:"Republic of T\u00fcrkiye law; Istanbul courts / T\u00fcrkiye hukuku, \u0130stanbul mahkemeleri",host:"GitHub Pages (GitHub, Inc.)"};
 var L=localStorage.getItem("ss_legal_lang")||((navigator.language||"en").slice(0,2)==="tr"?"tr":"en");
 try{var s=JSON.parse(localStorage.getItem("ss2_lang")||"null");if(s==="tr"||s==="en"){L=s}}catch(e){}
 function setL(l){L=l;document.documentElement.lang=l;document.querySelectorAll(".lang").forEach(function(e){e.classList.toggle("on",e.dataset.l===l)});document.querySelectorAll(".lg button").forEach(function(b){b.classList.toggle("on",b.dataset.l===l)});

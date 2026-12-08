@@ -3,8 +3,8 @@
 Bu klasör statik bir sitedir (sunucu/veritabanı yok). Herhangi bir statik barındırmaya olduğu gibi yüklenir.
 
 ## 1) Yayınlamadan önce doldurulacaklar (ZORUNLU)
-1. `legal.html` içindeki `OP` satırı: işletmeci adı, iletişim e-postası, uygulanacak hukuk/mahkeme, barındırma sağlayıcısı. Şu an yer tutucudur.
-2. Alan adı: `./set-domain.sh https://alanadiniz.com` (index.html, robots.txt, sitemap.xml içindeki `YOUR-DOMAIN` değişir).
+1. `legal.html` içindeki `OP` satırı: şu an işletmeci GitHub kullanıcı adı, iletişim GitHub Issues, hukuk Türkiye/İstanbul, barındırma GitHub Pages olarak ayarlı. Gerçek ticari unvan veya e-posta kullanacaksanız burayı güncelleyin.
+2. Alan adı: şu an `https://karakasilgin.github.io/steelshield` olarak ayarlı. Kendi alan adınıza geçerseniz `sed -i 's|https://karakasilgin.github.io/steelshield|https://alanadiniz.com|g' index.html robots.txt sitemap.xml` çalıştırın.
 3. Veriyi alan uzmanına doğrulatın (özellikle boş bırakılan şirket bazlı oranlar ve CBAM 2028–2033 katsayıları).
 4. Hukuk metinlerini bir avukata okutun (KVKK/GDPR, sorumluluk sınırı).
 
