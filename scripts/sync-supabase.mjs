@@ -52,9 +52,9 @@ const tl = read("timeline").filter(c => ids.has(c[0])).map(c => ({ measure_id: c
 const wto = read("wto-cases").map(c => ({ type: s(c[0]), reporter: s(c[1]), exporter: s(c[2]), product_group: s(c[3]),
   in_force_from: d(c[4]), to_date: d(c[5]), init_year: n(c[6]) == null ? null : Math.trunc(n(c[6])), wto_ref: s(c[7]) }));
 const seen = new Set();
-const nj = JSON.parse(fs.readFileSync("news.json", "utf8")).items || [];
+const nj = JSON.parse(fs.readFileSync("exports/news-archive.json", "utf8"));
 const news = nj.map(x => ({ published: x.d, category: x.c, lang: (x.l || "").toUpperCase(), headline: x.t, publisher: x.s,
-  url: x.u, payload: x })).filter(x => x.url && x.published && x.headline && !seen.has(x.url) && seen.add(x.url));
+  url: x.u, collected: x.a || null, payload: { t: x.t, u: x.u, s: x.s, d: x.d, l: x.l, f: x.f, c: x.c } })).filter(x => x.url && x.published && x.headline && !seen.has(x.url) && seen.add(x.url));
 
 // Kucuk tablolar: tamamen yenile. Haberler: upsert (arsiv birikir).
 await del("timeline"); await del("company_rates"); await del("wto_cases");
