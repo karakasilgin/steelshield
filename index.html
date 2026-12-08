@@ -438,7 +438,7 @@ const HT={
 HT.tr.br="Önlemleri incele";HT.en.br="Browse measures";
 function landT(){if(HT[LG])return HT[LG];const a=I18N.LAND[LG];if(!a)return HT.en;const t={h1:a[0],sub:a[1],c1:a[2],c2:a[3],st:a.slice(4,8),fh:a[8],f:[],sh:a[21],s:[],qh:a[28],q:[],ft:a[53],br:a[54]};
   for(let i=0;i<6;i++)t.f.push([a[9+2*i],a[10+2*i]]);for(let i=0;i<3;i++)t.s.push([a[22+2*i],a[23+2*i]]);for(let i=0;i<12;i++)t.q.push([a[29+2*i],a[30+2*i]]);return t}
-function rHome(){const T=landT(),act=D.filter(m=>m.st!=="EXPIRED"),imp=new Set(act.map(m=>m.imp)).size,ver=D.filter(m=>m.dmax!=null).length,w=(window.SS_WTO_ROWS||"").split("\n").filter(Boolean).length;
+function rHome(){const T=landT(),act=D.filter(m=>m.st!=="EXPIRED"),imp=new Set(act.map(m=>m.imp)).size,ver=D.filter(m=>m.dmax!=null).length,w=wtoRows().length;
   const nums=[act.length,imp,w,ver];
   $("#home").innerHTML=`<div class="hero"><span class="pill">SteelShield Enterprise</span><h1>${esc(T.h1)}</h1><p>${esc(T.sub)}</p><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="simulator">${esc(T.c2)}</button></div></div>
   <div class="hstats">${T.st.map((l,i)=>`<div class="card"><b>${nums[i]}</b><span class="note">${esc(l)}</span></div>`).join("")}</div>
@@ -725,6 +725,7 @@ async function runSync(){const b1=$("#syncBtn"),b2=$("#syncBtn2");b1.disabled=b2
   const t0=performance.now(),prev=store.get("hashes",{}),next={},src={};let nw=0,up=0,err=[];
   let reloaded=false;
   await loadNews();
+  {const sw=await sbWto();if(sw)WROWS=sw}
   const sbm=await sbMeasures();if(sbm){D.length=0;D.push(...sbm);reloaded=true}else try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const w={};new Function("window",await r.text())(w);
     if(Array.isArray(w.SS_DATA)&&w.SS_DATA.length){D.length=0;D.push(...w.SS_DATA);Object.assign(C,w.SS_COUNTRIES||{});EUM.length=0;EUM.push(...(w.SS_EU||[]));window.SS_CHECKED=w.SS_CHECKED||window.SS_CHECKED;reloaded=true}}catch(e){}
   try{for(const m of D){const h=await sha(canon(m));next[m.id]=h;const k=m.ag;src[k]=src[k]||{scanned:0,new:0,updated:0};src[k].scanned++;if(!prev[m.id]){nw++;src[k].new++}else if(prev[m.id]!==h){up++;src[k].updated++}}}catch(e){err.push(String(e))}
@@ -818,6 +819,9 @@ function ago(iso){const s=(new Date(iso)-Date.now())/1000,a=Math.abs(s);let v,u;
 const SB="https://czxfvpoatuvqmxboqdtp.supabase.co",SBK="sb_publishable_NbE8hdfiX60xTUIuxVjx3g_olTKUwy0";
 async function sbGet(q){const r=await fetch(SB+"/rest/v1/"+q,{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 async function sbMeasures(){try{const a=await sbGet("measures?select=payload&payload=not.is.null&order=id");const m=a.map(x=>x.payload).filter(x=>x&&x.id!=null&&Array.isArray(x.tgt));return m.length>=10?m:null}catch(e){return null}}
+async function sbWto(){try{const out=[];for(let o=0;o<20000;o+=1000){const a=await sbGet("wto_cases?select=type,reporter,exporter,product_group,in_force_from,init_year,wto_ref&order=id&limit=1000&offset="+o);out.push(...a);if(a.length<1000)break}
+  const cat={};for(const[k,v]of Object.entries(window.SS_WTO_CAT||{}))cat[v]=k;
+  const r=out.map(x=>({t:x.type==="CVD"?1:0,r:x.reporter,e:x.exporter,c:cat[x.product_group]||"OT",f:x.in_force_from||"",y:+x.init_year||0,n:x.wto_ref||""}));return r.length>=100?r:null}catch(e){return null}}
 async function sbNews(){try{const since=new Date(Date.now()-10*864e5).toISOString();const a=await sbGet("news?select=payload&payload=not.is.null&published=gte."+since+"&order=published.desc&limit=160");const it=a.map(x=>x.payload).filter(Boolean);return it.length?{updated:new Date().toISOString(),items:it}:null}catch(e){return null}}
 async function loadNews(){try{const sn=await sbNews();const r=sn?null:await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(r&&!r.ok)throw 0;const j=sn||await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
 function rTicker(){const t=$("#ticker"),it=NEWS.items.slice(0,14);if(!it.length){t.hidden=true;return}t.hidden=false;const a=(x,h)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${h?' tabindex="-1" aria-hidden="true"':""}><i style="background:${(NCAT[x.c]||NCAT.industry)[1]}"></i>${esc(x.t)} <em>${esc(x.s)}</em></a>`;$("#tkTrack").innerHTML=it.map(x=>a(x)).join("")+it.map(x=>a(x,1)).join("");$("#tkTrack").style.animationDuration=Math.max(50,it.length*9)+"s"}
@@ -835,7 +839,7 @@ const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.queryS
 try{history.scrollRestoration="manual"}catch(e){}
 let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
 const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
-loadNews().then(_top);sbMeasures().then(m=>{if(m){D.length=0;D.push(...m);try{badge();render()}catch(e){}}});setInterval(()=>{rTicker();rNews()},60000);
+loadNews().then(_top);sbMeasures().then(m=>{if(m){D.length=0;D.push(...m);try{badge();render()}catch(e){}}});sbWto().then(r=>{if(r){WROWS=r;try{render()}catch(e){}}});setInterval(()=>{rTicker();rNews()},60000);
 }
 </script>
 <script>
