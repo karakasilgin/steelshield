@@ -177,7 +177,7 @@ html[data-mode=dark] .card{box-shadow:none;border-color:var(--line)}
 summary{min-height:44px;align-items:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:760px){
- .tabbar{grid-template-columns:repeat(6,1fr)}.tabbar button{font-size:10px;min-height:56px}
+ .tabbar{grid-template-columns:repeat(7,1fr)}.tabbar button{font-size:10px;min-height:56px}
  .top{gap:8px}.top .kbtn{order:0;flex:1 1 100%;min-height:44px}.top .btn{min-height:40px}.top #syncBtn{flex:1}
  .brow{min-height:44px}.tile{min-height:40px}.chip{padding:4px 8px}
  .form{grid-template-columns:1fr 1fr}.form label:has(select),.form label:has(small){grid-column:1/-1}
@@ -192,6 +192,32 @@ summary{min-height:44px;align-items:center}
 [dir=rtl] th,[dir=rtl] td{text-align:right}[dir=rtl] .r{text-align:left}[dir=rtl] .faq summary{flex-direction:row-reverse}
 #lang{padding:6px 8px;min-height:36px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
 @media(max-width:760px){.top #syncBtn{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:0 10px}}
+
+.ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--card);overflow:hidden;height:36px}
+.ticker[hidden]{display:none}
+.ticker .lb{flex:none;display:flex;align-items:center;gap:6px;background:var(--crim);color:#fff;font:700 11px "JetBrains Mono";letter-spacing:.06em;text-transform:uppercase;padding:0 12px}
+.ticker .lb i{width:7px;height:7px;border-radius:50%;background:#fff;animation:tkp 1.6s infinite}
+@keyframes tkp{50%{opacity:.25}}
+.ticker .vp{flex:1;overflow:hidden;position:relative;min-width:0}
+.ticker .tr{display:inline-flex;white-space:nowrap;height:100%;align-items:center;animation:tk 120s linear infinite;will-change:transform}
+.ticker:hover .tr,.ticker:focus-within .tr{animation-play-state:paused}
+@keyframes tk{to{transform:translateX(-50%)}}
+.ticker a{display:inline-flex;align-items:center;gap:8px;padding:0 22px;color:var(--ink);text-decoration:none;font-size:13px}
+.ticker a:hover{text-decoration:underline}.ticker a i{width:6px;height:6px;border-radius:50%;flex:none}
+.ticker a em{font-style:normal;color:var(--mute);font-size:11.5px}
+@media(prefers-reduced-motion:reduce){.ticker .vp{overflow-x:auto}.ticker .tr{animation:none}}
+.nctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.nctl input{flex:1 1 200px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 10px}
+.nlead{display:block;position:relative;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:22px 24px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 14%,var(--card)),var(--card));color:var(--ink);text-decoration:none}
+.nlead h3{font-size:26px;line-height:1.22;margin:10px 0 12px;font-weight:700}
+.nlead:hover h3,.ncard:hover h4{text-decoration:underline}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ncard{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-top:3px solid var(--ac);border-radius:12px;padding:14px 16px;background:var(--card);color:var(--ink);text-decoration:none}
+.ncard h4{margin:0;font-size:15px;line-height:1.35;font-weight:600}
+.ncard .meta,.nlead .meta{margin-top:auto}
+.ntag{align-self:flex-start;font:700 10.5px "JetBrains Mono";letter-spacing:.05em;text-transform:uppercase;color:var(--ac)}
+.hnews{display:grid;gap:2px}.hnews a{display:flex;gap:10px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}.hnews a:first-child{border-top:0}.hnews a:hover b{text-decoration:underline}.hnews a b{font-weight:500}.hnews .meta{margin-left:auto;white-space:nowrap}
+@media(max-width:760px){.nlead h3{font-size:20px}.nlead{padding:16px}.hnews a{flex-wrap:wrap}.hnews .meta{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -200,6 +226,7 @@ summary{min-height:44px;align-items:center}
 <nav class="rail" id="rail" aria-label="Main">
   <div class="brand" data-v="home" role="button" tabindex="0" style="cursor:pointer"><i>SS</i><span class="t">SteelShield</span></div>
   <button class="nav" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Home</span></button>
+  <button class="nav" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/></svg><span class="t">News</span></button>
   <button class="nav" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="t">Command Center</span></button>
   <button class="nav" data-v="explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16"/></svg><span class="t">Measures Explorer</span></button>
   <button class="nav" data-v="simulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 11h1M14 11h1M9 15h1M14 15h1"/></svg><span class="t">Landed Cost Simulator</span></button>
@@ -217,8 +244,16 @@ summary{min-height:44px;align-items:center}
   <select class="btn" id="lang" aria-label="Language" title="Language" style="max-width:120px"></select>
   <button class="btn ib" id="theme" aria-label="Toggle light/dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
+<div class="ticker" id="ticker" hidden role="region" aria-label="Latest headlines"><div class="lb"><i></i><span>Latest</span></div><div class="vp"><div class="tr" id="tkTrack"></div></div></div>
 <main>
 <section class="view" id="v-home"><div class="home" id="home"></div></section>
+<section class="view" id="v-news">
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Steel &amp; trade news</h2><span class="pill" id="newsUpd" hidden><span>Updated</span> <b id="newsAgo"></b></span></div>
+<p class="note" style="margin:6px 0 0">Headlines and links only. Each story opens on the publisher's site. Refreshed about every 2 hours.</p>
+<div class="nctl"><div class="seg" id="nCat"><button data-c="all" class="on">All</button><button data-c="trade">Trade defense</button><button data-c="prices">Prices</button><button data-c="cbam">CBAM</button><button data-c="industry">Industry</button></div><div class="seg" id="nLang"><button data-l="all" class="on">All</button><button data-l="en">EN</button><button data-l="tr">TR</button></div><input id="nQ" type="search" placeholder="Search headlines…" aria-label="Search headlines"></div>
+<div id="newsBody"></div>
+<p class="note" style="margin-top:16px">Compiled from Google News and worldsteel RSS feeds; headlines and trademarks belong to their publishers. Not verified by SteelShield.</p>
+</section>
 <section class="view" id="v-overview">
   <div class="kpis" id="kpis"></div>
   <div class="card" id="wtoCard"></div>
@@ -318,6 +353,7 @@ summary{min-height:44px;align-items:center}
 
 <nav class="tabbar" aria-label="Screens">
 <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/></svg>News</button>
 <button data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</button>
 <button data-v="explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16"/></svg>Measures</button>
 <button data-v="simulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>Cost</button>
@@ -367,12 +403,12 @@ const euOf=c=>EUM.includes(c)?"EU":c;
 /* ---------- state + URL sync ---------- */
 const S={view:"home",F:{imp:[],tgt:[],cat:[],type:[],st:[],hs:"",q:"",from:"",to:""},sort:["upd",-1],sel:new Set(),cols:store.get("cols",{cn:1,imp:1,tgt:1,cat:1,hs:1,type:1,rate:1,st:1,eff:1,upd:0,ag:0}),mapMode:"imp",feedType:""};
 function readURL(){try{const p=new URLSearchParams(location.search);if(p.get("view"))S.view=p.get("view");for(const k of["imp","tgt","cat","type","st"])if(p.get(k))S.F[k]=p.get(k).split(",");for(const k of["hs","q","from","to"])if(p.get(k))S.F[k]=p.get(k)}catch(e){}
-  const h=location.hash.slice(1);if(["home","overview","explorer","simulator","alerts","pipeline"].includes(h))S.view=h}
+  const h=location.hash.slice(1);if(["home","news","overview","explorer","simulator","alerts","pipeline"].includes(h))S.view=h}
 function writeURL(){try{const p=new URLSearchParams();p.set("view",S.view);for(const k of["imp","tgt","cat","type","st"])if(S.F[k].length)p.set(k,S.F[k].join(","));for(const k of["hs","q","from","to"])if(S.F[k])p.set(k,S.F[k]);history.replaceState(null,"","?"+p.toString()+"#"+S.view)}catch(e){}}
 
 /* ---------- navigation ---------- */
 function go(v){S.view=v;$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));$$(".nav[data-v],.tabbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);writeURL();render()}
-function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe})[S.view]()}
+function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe,news:()=>{try{rNews()}catch(e){}}})[S.view]()}
 
 
 /* ---------- landing ---------- */
@@ -707,6 +743,7 @@ const canon=m=>JSON.stringify({cn:m.cn,imp:m.imp,tgt:[...m.tgt].sort(),hs:[...m.
 async function runSync(){const b1=$("#syncBtn"),b2=$("#syncBtn2");b1.disabled=b2.disabled=true;b1.textContent="Syncing…";$("#dot").classList.add("run");
   const t0=performance.now(),prev=store.get("hashes",{}),next={},src={};let nw=0,up=0,err=[];
   let reloaded=false;
+  await loadNews();
   try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const w={};new Function("window",await r.text())(w);
     if(Array.isArray(w.SS_DATA)&&w.SS_DATA.length){D.length=0;D.push(...w.SS_DATA);Object.assign(C,w.SS_COUNTRIES||{});EUM.length=0;EUM.push(...(w.SS_EU||[]));window.SS_CHECKED=w.SS_CHECKED||window.SS_CHECKED;reloaded=true}}catch(e){}
   try{for(const m of D){const h=await sha(canon(m));next[m.id]=h;const k=m.ag;src[k]=src[k]||{scanned:0,new:0,updated:0};src[k].scanned++;if(!prev[m.id]){nw++;src[k].new++}else if(prev[m.id]!==h){up++;src[k].updated++}}}catch(e){err.push(String(e))}
@@ -792,6 +829,23 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h
 
 document.documentElement.dataset.mode=store.get("mode","light");
 readURL();lastBadge();badge();go(S.view);initLang();countdown();setInterval(countdown,1000);setInterval(lastBadge,30000);
+/* ---------- news ---------- */
+let NEWS={updated:null,items:[]};const NS={c:"all",l:"all",q:"",n:30};
+const NCAT={trade:["Trade defense","var(--crim)"],prices:["Prices","var(--amb)"],cbam:["CBAM","var(--emr)"],industry:["Industry","var(--cob)"]};
+const okU=u=>/^https:\/\//.test(u||"");
+function ago(iso){const s=(new Date(iso)-Date.now())/1000,a=Math.abs(s);let v,u;if(a<3600){v=Math.round(s/60);u="minute"}else if(a<86400){v=Math.round(s/3600);u="hour"}else{v=Math.round(s/86400);u="day"}try{return new Intl.RelativeTimeFormat(typeof LG==="string"?LG:"en",{numeric:"auto"}).format(v,u)}catch(e){return new Date(iso).toLocaleDateString()}}
+async function loadNews(){try{const r=await fetch("news.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u));NEWS=j}}catch(e){}rTicker();rNews();if(S.view==="home")rHome()}
+function rTicker(){const t=$("#ticker"),it=NEWS.items.slice(0,14);if(!it.length){t.hidden=true;return}t.hidden=false;const a=(x,h)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${h?' tabindex="-1" aria-hidden="true"':""}><i style="background:${(NCAT[x.c]||NCAT.industry)[1]}"></i>${esc(x.t)} <em>${esc(x.s)}</em></a>`;$("#tkTrack").innerHTML=it.map(x=>a(x)).join("")+it.map(x=>a(x,1)).join("");$("#tkTrack").style.animationDuration=Math.max(50,it.length*9)+"s"}
+function nItems(){const q=NS.q.trim().toLowerCase();return NEWS.items.filter(x=>(NS.c==="all"||x.c===NS.c)&&(NS.l==="all"||x.l===NS.l)&&(!q||(x.t+" "+x.s).toLowerCase().includes(q)))}
+function rNews(){const el=$("#newsBody");if(!el)return;const u=$("#newsUpd");if(NEWS.updated){u.hidden=false;$("#newsAgo").textContent=ago(NEWS.updated)}else u.hidden=true;
+  const it=nItems();if(!it.length){el.innerHTML=`<div class="card"><p class="note">${NEWS.items.length?"No matching headlines.":"No news yet — the first automatic update is pending."}</p></div>`;return}
+  const meta=x=>`<span class="meta"><b>${esc(x.s)}</b><span>·</span><span>${esc(ago(x.d))}</span></span>`,col=x=>(NCAT[x.c]||NCAT.industry),lead=it[0],rest=it.slice(1,NS.n);
+  el.innerHTML=`<a class="nlead" href="${esc(lead.u)}" target="_blank" rel="noopener noreferrer" style="--ac:${col(lead)[1]}"><span class="ntag">${col(lead)[0]}</span><h3>${esc(lead.t)}</h3>${meta(lead)}</a><div class="ngrid">${rest.map(x=>`<a class="ncard" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="--ac:${col(x)[1]}"><span class="ntag">${col(x)[0]}</span><h4>${esc(x.t)}</h4>${meta(x)}</a>`).join("")}</div>${it.length>NS.n?`<p style="text-align:center;margin-top:14px"><button class="btn" id="nMore">Load more</button></p>`:""}`}
+document.addEventListener("click",e=>{const b=e.target.closest("#nCat button,#nLang button,#nMore");if(!b)return;if(b.id==="nMore"){NS.n+=30}else if(b.closest("#nCat")){NS.c=b.dataset.c;NS.n=30;$$("#nCat button").forEach(x=>x.classList.toggle("on",x===b))}else{NS.l=b.dataset.l;NS.n=30;$$("#nLang button").forEach(x=>x.classList.toggle("on",x===b))}rNews()});
+$("#nQ").addEventListener("input",e=>{NS.q=e.target.value;NS.n=30;rNews()});
+$("#lang").addEventListener("change",()=>setTimeout(()=>{rTicker();rNews()},60));
+const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),a=h&&h.querySelector(".hstats"),it=NEWS.items.slice(0,5);if(!a||!it.length)return;const d=document.createElement("div");d.className="card";d.id="homeNews";d.innerHTML=`<div class="hd" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Latest headlines</h2><button class="btn" data-v="news">All news</button></div><div class="hnews">${it.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.t)}</b><span class="meta"><span>${esc(x.s)}</span><span>·</span><span>${esc(ago(x.d))}</span></span></a>`).join("")}</div>`;a.after(d)};
+loadNews();setInterval(()=>{rTicker();rNews()},60000);
 }
 </script>
 <script>

@@ -1,0 +1,72 @@
+// Collects steel / trade-defense headlines from public RSS feeds into news.json.
+// Stores only: headline, link, publisher, date, category, language. No article text.
+import { readFile, writeFile } from "node:fs/promises";
+
+export const FEEDS = [
+  { id: "gn-trade-en", l: "en", url: gn('steel (anti-dumping OR antidumping OR countervailing OR safeguard OR "Section 232" OR tariff OR quota)', "en") },
+  { id: "gn-price-en", l: "en", url: gn('steel (price OR prices OR HRC OR rebar OR scrap OR "iron ore")', "en") },
+  { id: "gn-cbam-en", l: "en", url: gn('CBAM steel OR "carbon border" steel', "en") },
+  { id: "gn-ind-en", l: "en", url: gn('steelmaker OR "steel industry" OR "steel production" OR "steel imports"', "en") },
+  { id: "gn-ind-tr", l: "tr", url: gn("demir çelik", "tr") },
+  { id: "gn-trade-tr", l: "tr", url: gn("çelik (damping OR ithalat OR tarife OR gümrük OR kota OR korunma)", "tr") },
+  { id: "gn-price-tr", l: "tr", url: gn("çelik (hurda OR HRC OR inşaat demiri OR fiyat OR cevher)", "tr") },
+  { id: "gn-cbam-tr", l: "tr", url: gn("CBAM çelik OR karbon sınır düzenlemesi çelik", "tr") },
+  { id: "worldsteel", l: "en", url: "https://worldsteel.org/feed/", direct: "worldsteel" },
+];
+function gn(q, lang) {
+  const loc = lang === "tr" ? "hl=tr&gl=TR&ceid=TR:tr" : "hl=en-US&gl=US&ceid=US:en";
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:7d")}&${loc}`;
+}
+
+const RELEVANT = /steel|iron ore|\bhrc\b|rebar|scrap|cbam|carbon border|aluminium and steel|çelik|demir|hurda|cevher|inşaat demiri|nucor|arcelor|tata steel|posco|thyssen|baowu|cleveland-cliffs|erdemir|kardemir|habaş|çolakoğlu/i;
+export function classify(t) {
+  if (/anti-?dumping|countervailing|safeguard|section 232|tariff|duty|duties|quota|\btrq\b|trade remed|damping|gümrük vergisi|tarife|korunma önlem|kota|vergi|ithalat önlem|sanction|export ban|ihracat yasa/i.test(t)) return "trade";
+  if (/cbam|carbon border|carbon tax|emissions trading|\bets\b|karbon/i.test(t)) return "cbam";
+  if (/price|prices|\bhrc\b|rebar|scrap|iron ore|futures|\$\/t|per tonne|fiyat|hurda|cevher|ton başına/i.test(t)) return "prices";
+  return "industry";
+}
+const dec = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const tag = (x, n) => { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i")); return m ? dec(m[1]) : ""; };
+export function parseRss(xml, feed) {
+  const out = [];
+  for (const m of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/gi)) {
+    const x = m[1];
+    let title = tag(x, "title"), link = tag(x, "link");
+    let src = tag(x, "source") || feed.direct || "";
+    if (src && title.endsWith(" - " + src)) title = title.slice(0, -(src.length + 3)).trim();
+    else if (!feed.direct) { const i = title.lastIndexOf(" - "); if (i > 20) { src = src || title.slice(i + 3); title = title.slice(0, i).trim(); } }
+    const dt = new Date(tag(x, "pubDate") || tag(x, "dc:date"));
+    if (!title || !/^https:\/\//.test(link) || isNaN(dt) || !src) continue;
+    out.push({ t: title, u: link, s: src, d: dt.toISOString(), l: feed.l, f: feed.id });
+  }
+  return out;
+}
+const key = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 60);
+
+async function main() {
+  let prev = { items: [] };
+  try { prev = JSON.parse(await readFile("news.json", "utf8")); } catch {}
+  const got = []; let ok = 0;
+  for (const f of FEEDS) {
+    try {
+      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (SteelShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const items = parseRss(await r.text(), f); got.push(...items); ok++;
+      console.log(f.id, items.length);
+    } catch (e) { console.log("FAIL", f.id, String(e)); }
+  }
+  if (!ok) { console.log("all feeds failed; keeping previous news.json"); return; }
+  const cutoff = Date.now() - 10 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [];
+  for (const it of [...got, ...(prev.items || [])].sort((a, b) => new Date(b.d) - new Date(a.d))) {
+    const t = Date.parse(it.d);
+    if (t < cutoff || t > now || !RELEVANT.test(it.t)) continue;
+    const k = key(it.t); if (seen.has(k)) continue; seen.add(k);
+    items.push({ ...it, c: it.f === "worldsteel" ? "industry" : classify(it.t) });
+  }
+  const out = { updated: new Date().toISOString(), feeds: ok + "/" + FEEDS.length, items: items.slice(0, 160) };
+  const old = JSON.stringify(prev.items || []);
+  if (JSON.stringify(out.items) === old) { console.log("no change"); return; }
+  await writeFile("news.json", JSON.stringify(out) + "\n");
+  console.log("wrote", out.items.length, "items");
+}
+if (import.meta.url === `file://${process.argv[1]}`) main();
