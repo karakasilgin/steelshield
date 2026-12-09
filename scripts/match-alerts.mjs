@@ -29,6 +29,8 @@ export async function run({ fetchFn = fetch, env = process.env, measures, now = 
       if (prefs[0] && prefs[0].email_alerts === false) continue;
       const u = await j(await fetchFn(`${URL_}/auth/v1/admin/users/${uid}`, { headers: H }));
       if (!u.email) continue;
+      // Parola ile e-posta dogrulamadan acilan hesaplara e-posta atilmaz (baskasinin adresine spam riski).
+      if (u.app_metadata && u.app_metadata.signup === "password" && !u.app_metadata.verified) continue;
       const mail = digestEmail(items, SITE);
       const r = await fetchFn("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: env.EMAIL_FROM, to: [u.email], subject: mail.subject, html: mail.html, text: mail.text }) });

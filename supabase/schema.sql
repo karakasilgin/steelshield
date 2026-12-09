@@ -50,3 +50,19 @@ begin
     execute format('create policy "public read" on %I for select to anon using (true)', t);
   end loop;
 end $$;
+
+-- Hesaplar: profiles (kullanici profili) ve signup_usage (kayit hiz siniri, yalnizca service key)
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text check (char_length(display_name) <= 80),
+  company text check (char_length(company) <= 120),
+  created timestamptz not null default now(),
+  updated timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+create policy profiles_select_own on public.profiles for select to authenticated using (user_id = auth.uid());
+create policy profiles_insert_own on public.profiles for insert to authenticated with check (user_id = auth.uid());
+create policy profiles_update_own on public.profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create table if not exists public.signup_usage (id bigint generated always as identity primary key, ip_hash text not null, created timestamptz not null default now());
+alter table public.signup_usage enable row level security;
+-- auth.users insert trigger (handle_new_user) profil satirini otomatik olusturur; ayrintisi migration "profiles_and_signup_usage".
