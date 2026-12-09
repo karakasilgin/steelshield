@@ -2,6 +2,7 @@ import test from "node:test"; import assert from "node:assert/strict";
 import fs from "node:fs";
 const src = fs.readFileSync("supabase/functions/wall-e/index.ts", "utf8").replace("// @ts-nocheck", "");
 fs.mkdirSync("/tmp/walle", { recursive: true }); fs.writeFileSync("/tmp/walle/index.mjs", src);
+for (const f of ["engine.js", "glossary.js"]) fs.copyFileSync("supabase/functions/wall-e/" + f, "/tmp/walle/" + f);
 const { handler, sanitizeMessages, buildContext, LIMITS, PERSONA } = await import("/tmp/walle/index.mjs");
 
 const ENV = { ANTHROPIC_API_KEY: "ak", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "sk-service-role-key" };
@@ -51,13 +52,13 @@ test("CORS preflight and origin rules", async () => {
   assert.equal((await handler(req(ask(), { origin: "https://evil.example" }), ENV, deps)).status, 403);
   assert.equal((await handler(req(null, { method: "GET" }), ENV, deps)).status, 405);
 });
-test("validation: bad json, bad messages, oversize, not configured", async () => {
+test("validation: bad json, bad messages, oversize, missing database config", async () => {
   const { deps } = mk();
   assert.equal((await handler(req("{nope"), ENV, deps)).status, 400);
   assert.equal((await handler(req({ messages: [] }), ENV, deps)).status, 400);
   assert.equal((await handler(req("x".repeat(LIMITS.maxBody + 5)), ENV, deps)).status, 413);
-  assert.equal((await handler(req(ask()), { ...ENV, ANTHROPIC_API_KEY: "" }, deps)).status, 503);
   assert.equal((await handler(req(ask()), { ANTHROPIC_API_KEY: "ak" }, deps)).status, 503);
+  assert.equal((await handler(req(ask()), {}, deps)).status, 503);
 });
 test("success: sends persona + dataset (cached) + sanitized messages to the model", async () => {
   const m = mk(); const r = await handler(req(ask("Türkiye'ye HRC için AB önlemi var mı?")), { ...ENV, CHAT_MODEL: "claude-test" }, m.deps);
@@ -79,4 +80,16 @@ test("upstream failures return friendly errors without leaking details", async (
   const a = await handler(req(ask()), ENV, mk({ anthropic: { status: 500, body: { error: { message: "secret detail" } } } }).deps);
   assert.equal(a.status, 502); assert.ok(!(await a.text()).includes("secret"));
   const b = await handler(req(ask()), ENV, mk({ anthropic: { status: 200, body: { content: [] } } }).deps); assert.equal(b.status, 502);
+});
+
+test("keyless: local engine answers without calling any AI service", async () => {
+  const m = mk(); const env = { ...ENV, ANTHROPIC_API_KEY: "" };
+  const r = await handler(req({ messages: [{ role: "user", content: "Section 232 nedir?" }], lang: "tr" }), env, m.deps);
+  assert.equal(r.status, 200); const j = await r.json(); assert.equal(j.engine, "local"); assert.ok(j.reply.includes("Section 232"));
+  assert.ok(!m.calls.some(c => c.url.includes("api.anthropic.com")), "must not call external AI");
+});
+test("keyless: still rate limited (fails closed if usage table is down)", async () => {
+  const env = { ...ENV, ANTHROPIC_API_KEY: "" };
+  assert.equal((await handler(req(ask()), env, mk({ hourCount: LIMITS.localPerIpHour }).deps)).status, 429);
+  assert.equal((await handler(req(ask()), env, mk({ dbDown: true }).deps)).status, 503);
 });

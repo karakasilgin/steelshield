@@ -4,7 +4,7 @@ srv=subprocess.Popen(["python3","-m","http.server","8769"],cwd=".",stdout=subpro
 res=[];errs=[];reqs=[]
 def ok(n,c,i=""): res.append((n,bool(c),i))
 mode={"m":"ok","delay":0};held=[]
-REPLY="Section 232 is a **US tariff** on steel [#1] [#9999].\n- 50% ad valorem\n- UK at 25%\nSee https://www.whitehouse.gov/fact-sheets/x for details.\n<img src=x onerror=alert(1)> [click](javascript:alert(2))"
+REPLY="Section 232 is a **US tariff** on steel [#1] [#9999].\n- 50% ad valorem\n- UK at 25%\nSee https://www.whitehouse.gov/fact-sheets/x for details.\n<img src=x onerror=alert(1)> [click](javascript:alert(2))\nSource: [EU DG TRADE](https://policy.trade.ec.europa.eu/x?a=1&b=2) _General knowledge_"
 def route(rt):
     r=rt.request;H={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}
     if r.method=="OPTIONS": return rt.fulfill(status=204,headers=H)
@@ -42,6 +42,7 @@ try:
     ok("bold + list rendered",("<b>US tariff</b>" in html) and html.count("<li>")==2)
     ok("known [#1] becomes a cite button, unknown [#9999] stays text",'class="cite" data-id="1"' in html and 'data-id="9999"' not in html and "#9999" in html)
     ok("https link rendered with noopener",'href="https://www.whitehouse.gov/fact-sheets/x"' in html and "noopener" in html)
+    ok("markdown link rendered as safe anchor + italic",pg.evaluate("(()=>{const a=[...document.querySelectorAll('#wLog a')].find(x=>x.textContent==='EU DG TRADE');return !!a&&a.href==='https://policy.trade.ec.europa.eu/x?a=1&b=2'&&a.rel.includes('noopener')&&a.target==='_blank'&&!!document.querySelector('#wLog i')})()"))
     ok("XSS neutralised (no img tag, no javascript: link)","<img" not in html and 'href="javascript:' not in html.lower())
     # cite opens case drawer and closes chat
     pg.click(".cite >> nth=0");pg.wait_for_timeout(400)

@@ -355,7 +355,7 @@ summary{min-height:44px;align-items:center}
   <div class="wlog" id="wLog" aria-live="polite"></div>
   <div class="wchips" id="wChips"></div>
   <form class="wform" id="wForm"><textarea id="wIn" rows="1" maxlength="1200" placeholder="Ask anything about iron and steel…" aria-label="Your question"></textarea><button class="btn pri" id="wSend" type="submit">Send</button></form>
-  <p class="wnote">AI answers can be wrong. Check the official notice. Not legal or customs advice. Do not enter personal or confidential data.</p>
+  <p class="wnote">Answers come from SteelShield's records and may be incomplete. Check the official notice. Not legal or customs advice.</p>
 </section>
 <script>(function(){try{var h=location.hash;if(h.indexOf("access_token=")<0)return;var p=new URLSearchParams(h.slice(1)),at=p.get("access_token");if(!at)return;var em="";try{em=JSON.parse(atob(at.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email||""}catch(e){}localStorage.setItem("ss2_auth",JSON.stringify({access_token:at,refresh_token:p.get("refresh_token"),expires_at:Math.floor(Date.now()/1e3)+(+p.get("expires_in")||3600),email:em}));history.replaceState(null,"",location.pathname+"#alerts")}catch(e){}})()</script>
 <script src="data.js"></script>
@@ -917,10 +917,10 @@ const W={open:false,busy:false,msgs:[]};
 try{W.msgs=JSON.parse(sessionStorage.getItem("ss2_wchat")||"[]").filter(m=>m&&(m.role==="user"||m.role==="assistant")&&typeof m.content==="string").slice(-40)}catch(e){}
 const wSave=()=>{try{sessionStorage.setItem("ss2_wchat",JSON.stringify(W.msgs.slice(-40)))}catch(e){}};
 const wTr=()=>LG==="tr";
-function wMd(s){let h=esc(s);h=h.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+function wMd(s){let h=esc(s);const LK=[];h=h.replace(/\[([^\]\n]{1,80})\]\((https:\/\/[^\s)]+)\)/g,(m,t,u)=>{LK.push(`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`);return"\u0001"+(LK.length-1)+"\u0002"});h=h.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");h=h.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:]|$)/g,"$1<i>$2</i>");
   h=h.replace(/\[#(\d{1,4})\]/g,(m,i)=>D.some(x=>x.id==i)?`<button type="button" class="cite" data-id="${i}">#${i}</button>`:"#"+i);
   h=h.replace(/(https:\/\/[^\s<]+[^\s<).,;:!?])/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
-  let out="",ul=false;for(const l of h.split("\n")){const m=l.match(/^\s*[-*•]\s+(.*)/);if(m){if(!ul){out+="<ul>";ul=true}out+="<li>"+m[1]+"</li>"}else{if(ul){out+="</ul>";ul=false}if(l.trim())out+="<p>"+l+"</p>"}}return out+(ul?"</ul>":"")}
+  let out="",ul=false;for(const l of h.split("\n")){const m=l.match(/^\s*[-*•]\s+(.*)/);if(m){if(!ul){out+="<ul>";ul=true}out+="<li>"+m[1]+"</li>"}else{if(ul){out+="</ul>";ul=false}if(l.trim())out+="<p>"+l+"</p>"}}out+=(ul?"</ul>":"");return out.replace(/\u0001(\d+)\u0002/g,(m,i)=>LK[+i]||"")}
 function wRender(){const log=$("#wLog");if(!log)return;
   const hi=wTr()?"Merhaba, ben Wall-E. Demir çelik hakkında her şeyi sorabilirsiniz: üretim, kaliteler, GTİP, fiyatlar, damping, korunma önlemi, Section 232, CBAM. Önlemlerle ilgili cevaplarımı SteelShield verisine dayandırıp [#numara] ile gösteririm.":"Hi, I'm Wall-E. Ask me anything about iron and steel: production, grades, HS codes, markets, anti-dumping, safeguards, Section 232, CBAM. I ground trade-measure answers in the SteelShield data and cite records as [#id].";
   log.innerHTML=`<div class="wm a">${wMd(hi)}</div>`+W.msgs.map(m=>`<div class="wm ${m.role==="user"?"u":"a"}">${m.role==="user"?"<p>"+esc(m.content).replace(/\n/g,"<br>")+"</p>":wMd(m.content)}</div>`).join("")+(W.busy?`<div class="wm a wtyp" aria-label="Thinking"><span></span><span></span><span></span></div>`:"");
@@ -932,7 +932,7 @@ function wOpen(v){W.open=v;$("#wPanel").hidden=!v;$("#wFab").setAttribute("aria-
 const wErr={rate_limited:["You have reached the hourly question limit. Please try again a little later.","Saatlik soru sınırına ulaştınız. Biraz sonra tekrar deneyin."],daily_cap:["Wall-E has reached today's usage limit. Please come back tomorrow.","Wall-E bugünkü kullanım sınırına ulaştı. Yarın tekrar deneyin."],not_configured:["Wall-E is not switched on yet.","Wall-E henüz etkinleştirilmedi."],unavailable:["Wall-E is temporarily unavailable. Please try again shortly.","Wall-E şu an kullanılamıyor. Birazdan tekrar deneyin."]};
 async function wSend(text){text=(text||"").trim();if(W.busy||!text)return;W.busy=true;W.msgs.push({role:"user",content:text.slice(0,1200)});wSave();$("#wIn").value="";$("#wIn").style.height="";wRender();
   let reply=null,err=null;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
-  try{const r=await fetch(SB+"/functions/v1/wall-e",{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify({messages:W.msgs.slice(-8)}),signal:ac.signal});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch(SB+"/functions/v1/wall-e",{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify({messages:W.msgs.slice(-8),lang:LG}),signal:ac.signal});const j=await r.json().catch(()=>({}));
     if(r.ok&&j.reply)reply=j.reply;else err=(wErr[j.error]||["Something went wrong. Please try again.","Bir şeyler ters gitti. Lütfen tekrar deneyin."])[wTr()?1:0]}catch(e){err=(e&&e.name==="AbortError"?["That took too long. Please try again.","Çok uzun sürdü. Lütfen tekrar deneyin."]:["Could not reach Wall-E. Check your connection and try again.","Wall-E'ye ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."])[wTr()?1:0]}
   clearTimeout(to);W.busy=false;if(reply){W.msgs.push({role:"assistant",content:reply});wSave()}else{W.msgs.pop();wSave();wRender();const l=$("#wLog");l.insertAdjacentHTML("beforeend",`<div class="wm a werr" role="alert"><p>${esc(err)}</p></div>`);l.scrollTop=l.scrollHeight;$("#wIn").value=text;return}wRender()}
 $("#lang").addEventListener("change",()=>setTimeout(wRender,80));$("#wFab").addEventListener("click",()=>wOpen(!W.open));$("#wClose").addEventListener("click",()=>wOpen(false));
