@@ -24,7 +24,7 @@ def route(rt):
     return rt.fulfill(status=503,headers=H,body="x")
 try:
   with sync_playwright() as p:
-    br=p.chromium.launch();ctx=br.new_context();pg=ctx.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
+    br=p.chromium.launch();ctx=br.new_context();ctx.add_init_script("window.__SS_NOGATE=true");pg=ctx.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.on("dialog",lambda d:(errs.append("DIALOG "+d.message),d.dismiss()))
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
     # 1 signed out + send link

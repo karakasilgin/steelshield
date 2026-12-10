@@ -16,7 +16,7 @@ def ok(n,c,i=""): res.append((n,bool(c),i))
 try:
   with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={"width":1280,"height":900});pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.add_init_script(STUB)
+    pg.add_init_script("window.__SS_NOGATE=true");pg.add_init_script(STUB)
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",lambda r:r.abort())
     pg.goto("http://localhost:8768/#news");pg.wait_for_timeout(2000)
     ok("toolbar visible",pg.locator("#nTts").is_visible() and "Listen" in pg.inner_text("#ttsPlay"))
@@ -60,7 +60,7 @@ try:
     pg.screenshot(path="/tmp/news_tts.png")
     ok("no page errors",not errs,errs)
     # unsupported browser: toolbar hidden, no errors
-    pg2=b.new_page();e2=[];pg2.on("pageerror",lambda e:e2.append(str(e)));pg2.add_init_script("delete window.SpeechSynthesisUtterance;try{Object.defineProperty(window,'speechSynthesis',{value:undefined})}catch(e){}")
+    pg2=b.new_page();pg2.add_init_script("window.__SS_NOGATE=true");e2=[];pg2.on("pageerror",lambda e:e2.append(str(e)));pg2.add_init_script("delete window.SpeechSynthesisUtterance;try{Object.defineProperty(window,'speechSynthesis',{value:undefined})}catch(e){}")
     pg2.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",lambda r:r.abort());pg2.goto("http://localhost:8768/#news");pg2.wait_for_timeout(1500)
     ok("unsupported browser: toolbar hidden, page works",pg2.locator("#nTts").is_hidden() and not e2 and pg2.locator("#newsBody a").count()>3,e2)
 finally: srv.terminate()

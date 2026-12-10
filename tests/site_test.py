@@ -7,7 +7,7 @@ srv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',tmp],stdout=
 B='http://localhost:8765/steelshield/';res=[]
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context();pg=ctx.new_page();reqs=[];errs=[]
+    b=p.chromium.launch();ctx=b.new_context();ctx.add_init_script("window.__SS_NOGATE=true");pg=ctx.new_page();reqs=[];errs=[]
     pg.on('request',lambda r:reqs.append(r.url));pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(B);pg.wait_for_timeout(2500)
     ext=[u for u in reqs if not u.startswith('http://localhost:8765') and not u.startswith('data:') and not u.startswith('https://czxfvpoatuvqmxboqdtp.supabase.co/')]

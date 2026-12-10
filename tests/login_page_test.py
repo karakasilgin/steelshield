@@ -34,7 +34,7 @@ try:
     reg=[c for c in calls if "register" in c[0]][-1];d=json.loads(reg[1]);chk(d["name"]=="Ada" and d["company"]=="Acme","register body")
     a=json.loads(pg.evaluate("localStorage.getItem('ss2_auth')") or "null");chk(a and a["email"]=="new@x.com" and a["access_token"],"session saved")
     chk("login.html" not in pg.url,"redirected "+pg.url)
-    pg.goto("http://localhost:8765/login.html?mode=up&next=//evil.com");chk(pg.is_visible("#n"),"mode=up")
+    pg.evaluate("localStorage.removeItem('ss2_auth')");pg.goto("http://localhost:8765/login.html?mode=up&next=//evil.com");chk(pg.is_visible("#n"),"mode=up")
     pg.fill("#e","z@x.com");pg.fill("#p","Password123");pg.click("#go");pg.wait_for_timeout(1200);chk("evil.com" not in pg.url,"open redirect blocked "+pg.url)
     chk(not errs,"page errors "+str(errs))
     b.close()

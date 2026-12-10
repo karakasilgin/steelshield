@@ -25,7 +25,7 @@ def route(rt):
     return rt.fulfill(status=503,headers=H,body="x")
 try:
   with sync_playwright() as p:
-    br=p.chromium.launch();pg=br.new_context().new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
+    br=p.chromium.launch();_c=br.new_context();_c.add_init_script("window.__SS_NOGATE=true");pg=_c.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
     pg.goto("http://localhost:8768/#alerts");pg.wait_for_timeout(1500)
     ok("sign-in form has password field and mode tabs",pg.locator("#acP").count()==1 and pg.locator("#acModeUp").count()==1 and pg.locator("#acN").count()==0)

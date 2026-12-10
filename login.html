@@ -57,5 +57,6 @@ $("#f").addEventListener("submit",async ev=>{ev.preventDefault();const t=T[LG],e
  const b=$("#go");b.disabled=true;say("");
  try{if(MODE==="up")await register(em,pw,$("#n").value.trim(),$("#c").value.trim());await pwLogin(em,pw);say(t.ok,true);setTimeout(()=>{location.href=nextUrl()},600)}
  catch(x){b.disabled=false;say(x.message)}});
+try{const a=JSON.parse(localStorage.getItem("ss2_auth")||"null");if(a&&a.refresh_token&&!q.get("relogin"))location.replace(nextUrl())}catch(e){}
 render();
 </script></body></html>
