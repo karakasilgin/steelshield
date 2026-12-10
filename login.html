@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — SteelShield</title><meta name="robots" content="noindex"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://czxfvpoatuvqmxboqdtp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>:root{--cob:#0F6F6A;--bg:#F4F6F8;--card:#fff;--ink:#0F1B2D;--mute:#5B6B7F;--line:#E1E6EC;--err:#B42318}@media(prefers-color-scheme:dark){:root{--bg:#0E141B;--card:#151D26;--ink:#E8EDF3;--mute:#9AA7B6;--line:#232D39;--err:#FDA29B}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+.w{width:100%;max-width:420px}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.bar a{color:var(--mute);text-decoration:none;font-size:14px}
+.lg button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:5px 10px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}.lg button.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 24px}
+h1{font:800 26px/1.15 Manrope,system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.02em}.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--ink);padding:9px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--cob);color:#fff}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit}input:focus-visible,button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.go{width:100%;min-height:44px;margin-top:18px;border:0;border-radius:9px;background:var(--cob);color:#fff;font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.6;cursor:wait}
+.msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--err)}.msg.ok{color:var(--cob)}.hint{font-size:12px;color:var(--mute);margin-top:6px}.foot{margin-top:16px;font-size:12px;color:var(--mute);text-align:center}.foot a{color:var(--mute)}
+.opt{font-weight:400;color:var(--mute)}.hide{display:none}</style></head><body>
+<div class="w"><div class="bar"><a href="./" data-t="back">← SteelShield</a><div class="lg"><button type="button" data-l="en">EN</button> <button type="button" data-l="tr">TR</button></div></div>
+<div class="card"><h1 data-t="h1">Welcome to SteelShield</h1><p class="sub" data-t="sub">Sign in to keep your watchlist rules on every device and get alerts.</p>
+<div class="tabs" role="tablist"><button type="button" id="tIn" role="tab" data-t="tin">Sign in</button><button type="button" id="tUp" role="tab" data-t="tup">Create account</button></div>
+<form id="f" novalidate>
+<div id="nameRow" class="hide"><label for="n"><span data-t="name">Name</span> <span class="opt" data-t="opt">(optional)</span></label><input id="n" maxlength="80" autocomplete="name">
+<label for="c"><span data-t="company">Company</span> <span class="opt" data-t="opt2">(optional)</span></label><input id="c" maxlength="120" autocomplete="organization"></div>
+<label for="e" data-t="email">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" required>
+<label for="p" data-t="pw">Password</label><input id="p" type="password" autocomplete="current-password" maxlength="72" required>
+<div class="hint hide" id="pwHint" data-t="pwh">At least 8 characters with letters and numbers (or 12+ characters).</div>
+<button class="go" id="go" type="submit" data-t="tin">Sign in</button><p class="msg" id="msg" role="status" aria-live="polite"></p></form></div>
+<p class="foot"><span data-t="priv">Your account data is stored in SteelShield's Supabase database. Passwords are never stored in readable form.</span> <a href="legal.html#privacy" data-t="pl">Privacy</a></p></div>
+<script>
+const SB="https://czxfvpoatuvqmxboqdtp.supabase.co",SBK="sb_publishable_NbE8hdfiX60xTUIuxVjx3g_olTKUwy0";
+const T={en:{back:"← SteelShield",h1:"Welcome to SteelShield",sub:"Sign in to keep your watchlist rules on every device and get alerts.",subUp:"Create a free account. Your watchlist rules and alerts are saved to it.",tin:"Sign in",tup:"Create account",name:"Name",company:"Company",opt:"(optional)",opt2:"(optional)",email:"Email",pw:"Password",pwh:"At least 8 characters with letters and numbers (or 12+ characters).",priv:"Your account data is stored in SteelShield's Supabase database. Passwords are never stored in readable form.",pl:"Privacy",
+ e_mail:"Enter a valid email address.",e_pw:"Enter your password.",ok:"Signed in. Redirecting…",
+ invalid_credentials:"Wrong email or password.",bad_email:"Enter a valid email address.",weak_password:"Password must be at least 8 characters and contain letters and numbers (or be 12+ characters).",bad_password:"Password is too long (max 72 characters).",email_taken:"An account with this email already exists. Try signing in.",rate_limited:"Too many sign-up attempts from this network. Try again later.",unavailable:"The account service is unavailable right now. Try again shortly.",too_large:"Request too large.",bad_json:"Request could not be read."},
+tr:{back:"← SteelShield",h1:"SteelShield'e hoş geldiniz",sub:"İzleme kurallarınızı her cihazda saklamak ve uyarı almak için giriş yapın.",subUp:"Ücretsiz hesap oluşturun. İzleme kurallarınız ve uyarılarınız hesabınızda saklanır.",tin:"Giriş yap",tup:"Hesap oluştur",name:"Ad",company:"Şirket",opt:"(isteğe bağlı)",opt2:"(isteğe bağlı)",email:"E-posta",pw:"Şifre",pwh:"En az 8 karakter, harf ve rakam içermeli (veya 12+ karakter).",priv:"Hesap verileriniz SteelShield'in Supabase veritabanında tutulur. Şifreler okunabilir biçimde saklanmaz.",pl:"Gizlilik",
+ e_mail:"Geçerli bir e-posta adresi girin.",e_pw:"Şifrenizi girin.",ok:"Giriş yapıldı. Yönlendiriliyorsunuz…",
+ invalid_credentials:"E-posta veya şifre hatalı.",bad_email:"Geçerli bir e-posta adresi girin.",weak_password:"Şifre en az 8 karakter olmalı ve harf ile rakam içermeli (veya 12+ karakter).",bad_password:"Şifre çok uzun (en fazla 72 karakter).",email_taken:"Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.",rate_limited:"Bu ağdan çok fazla kayıt denemesi yapıldı. Daha sonra tekrar deneyin.",unavailable:"Hesap servisi şu an kullanılamıyor. Biraz sonra tekrar deneyin.",too_large:"İstek çok büyük.",bad_json:"İstek okunamadı."}};
+const $=s=>document.querySelector(s);let LG="en",MODE="in";
+try{const v=JSON.parse(localStorage.getItem("ss2_lang")||"null");LG=v==="tr"?"tr":v?"en":(navigator.language||"en").slice(0,2).toLowerCase()==="tr"?"tr":"en"}catch(e){}
+const q=new URLSearchParams(location.search);if(q.get("mode")==="up")MODE="up";
+const AUTH={set(v){try{localStorage.setItem("ss2_auth",JSON.stringify(v))}catch(e){}}};
+function nextUrl(){const n=q.get("next");return n&&/^[A-Za-z0-9_\-./#?=&]*$/.test(n)&&!/^\/\/|^[a-z]+:/i.test(n)?n:"./"}
+function render(){const t=T[LG];document.documentElement.lang=LG;document.title=t.tin+" — SteelShield";
+ document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(el.id==="go"||el.id==="tIn"||el.id==="tUp")return;if(t[k]!=null)el.textContent=t[k]});
+ $("#tIn").textContent=t.tin;$("#tUp").textContent=t.tup;$("#go").textContent=MODE==="up"?t.tup:t.tin;
+ $(".sub").textContent=MODE==="up"?t.subUp:t.sub;
+ $("#tIn").classList.toggle("on",MODE==="in");$("#tUp").classList.toggle("on",MODE==="up");$("#tIn").setAttribute("aria-selected",MODE==="in");$("#tUp").setAttribute("aria-selected",MODE==="up");
+ $("#nameRow").classList.toggle("hide",MODE!=="up");$("#pwHint").classList.toggle("hide",MODE!=="up");$("#p").autocomplete=MODE==="up"?"new-password":"current-password";
+ document.querySelectorAll(".lg button").forEach(b=>b.classList.toggle("on",b.dataset.l===LG))}
+function say(m,ok){const e=$("#msg");e.textContent=m||"";e.classList.toggle("ok",!!ok)}
+const jwtOk=j=>j&&j.access_token&&j.refresh_token;
+async function pwLogin(email,password){const r=await fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({email,password})});const j=await r.json().catch(()=>({}));
+ if(!r.ok||!jwtOk(j)){const c=j.error_code||j.code||(r.status===400?"invalid_credentials":"unavailable");throw new Error(T[LG][c]||T[LG].invalid_credentials)}
+ AUTH.set({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1e3)+(j.expires_in||3600),email:(j.user&&j.user.email)||email})}
+async function register(email,password,name,company){const r=await fetch(SB+"/functions/v1/register",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({email,password,name,company})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(T[LG][j.error]||T[LG].unavailable)}
+$("#tIn").onclick=()=>{MODE="in";say("");render()};$("#tUp").onclick=()=>{MODE="up";say("");render()};
+document.querySelectorAll(".lg button").forEach(b=>b.onclick=()=>{LG=b.dataset.l;try{localStorage.setItem("ss2_lang",JSON.stringify(LG))}catch(e){}render()});
+$("#f").addEventListener("submit",async ev=>{ev.preventDefault();const t=T[LG],em=$("#e").value.trim(),pw=$("#p").value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say(t.e_mail);if(!pw)return say(t.e_pw);
+ const b=$("#go");b.disabled=true;say("");
+ try{if(MODE==="up")await register(em,pw,$("#n").value.trim(),$("#c").value.trim());await pwLogin(em,pw);say(t.ok,true);setTimeout(()=>{location.href=nextUrl()},600)}
+ catch(x){b.disabled=false;say(x.message)}});
+render();
+</script></body></html>
