@@ -975,6 +975,7 @@ function wOpen(v){W.open=v;$("#wPanel").hidden=!v;$("#wFab").setAttribute("aria-
 const wErr={rate_limited:["You have reached the hourly question limit. Please try again a little later.","Saatlik soru sınırına ulaştınız. Biraz sonra tekrar deneyin."],daily_cap:["Wall-E has reached today's usage limit. Please come back tomorrow.","Wall-E bugünkü kullanım sınırına ulaştı. Yarın tekrar deneyin."],not_configured:["Wall-E is not switched on yet.","Wall-E henüz etkinleştirilmedi."],unavailable:["Wall-E is temporarily unavailable. Please try again shortly.","Wall-E şu an kullanılamıyor. Birazdan tekrar deneyin."]};
 async function wSend(text){text=(text||"").trim();if(W.busy||!text)return;W.busy=true;W.msgs.push({role:"user",content:text.slice(0,1200)});wSave();$("#wIn").value="";$("#wIn").style.height="";wRender();
   let reply=null,err=null;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
+  const sm=wSmall(text);if(sm){clearTimeout(to);W.busy=false;W.msgs.push({role:"assistant",content:sm.reply});W.sug=sm.sug;wSave();wRender();return}
   const taught=await wTaughtMatch(text);if(taught){clearTimeout(to);W.busy=false;W.msgs.push({role:"assistant",content:taught});W.sug=[];wSave();wRender();return}
   let kind="";try{const r=await fetch(SB+"/functions/v1/wall-e",{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify({messages:W.msgs.slice(-8),lang:LG}),signal:ac.signal});const j=await r.json().catch(()=>({}));
     if(r.ok&&j.reply){reply=j.reply;kind=j.kind||"";W.sug=Array.isArray(j.suggestions)?j.suggestions.filter(x=>typeof x==="string"&&x).slice(0,4):[];if(kind==="none"||kind==="out"||kind==="noexact"){W.sug=[WT_LABEL(),...W.sug].slice(0,4);wLogMiss(text,kind)}}else err=(wErr[j.error]||["Something went wrong. Please try again.","Bir şeyler ters gitti. Lütfen tekrar deneyin."])[wTr()?1:0]}catch(e){err=(e&&e.name==="AbortError"?["That took too long. Please try again.","Çok uzun sürdü. Lütfen tekrar deneyin."]:["Could not reach Wall-E. Check your connection and try again.","Wall-E'ye ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."])[wTr()?1:0]}
@@ -985,6 +986,45 @@ $("#wForm").addEventListener("submit",e=>{e.preventDefault();wSend($("#wIn").val
 $("#wIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();wSend($("#wIn").value)}});
 $("#wIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 
+
+/* ---------- Wall-E everyday conversation (short, rule-based; never states steel facts) ---------- */
+const SM_NORM=q=>String(q).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i").replace(/[^a-z0-9\s']/g," ").replace(/\s+/g," ").trim();
+const SM_RULES=[
+ ["greet",/^(merhaba+|merhabalar|selam+|selamlar|slm|mrb|hey+|hi+|hello+|hola|gunaydin|tunaydin|iyi (aksamlar|gunler|geceler|sabahlar)|good (morning|evening|afternoon|night))( wall ?e| dostum| hocam)?$/],
+ ["how",/^(nasilsin|nasilsiniz|naber|ne haber|ne var ne yok|nasil gidiyor|how are you|how are you doing|how s it going|what s up|whats up|sup)( bugun| wall ?e)?$/],
+ ["fine",/^(iyiyim|iyi|cok iyi|idare eder|fena degil|harika|super|sagol iyiyim|i m good|im good|fine|good|great|not bad)( sen nasilsin| sen| ya sen| and you)?$/],
+ ["thanks",/^(tesekkur(ler)?( ederim)?|cok tesekkurler|sag ol|sagol|saol|eyvallah|mersi|sagolasin|thanks|thank you|thx|many thanks|cheers)( wall ?e| sana)?$/],
+ ["bye",/^(gorusuruz|gorusmek uzere|sonra gorusuruz|hoscakal|hosca kal|bay bay|bb|bye|goodbye|see you|see you later|iyi geceler|kendine iyi bak)$/],
+ ["who",/^(sen kimsin|kimsin|kimsin sen|adin ne|ismin ne|adin nedir|who are you|what is your name|what s your name|whats your name)$/],
+ ["can",/^(ne yapabilirsin|neler yapabilirsin|ne ise yarar(sin)?|yardim|yardim eder misin|bana yardim eder misin|help|help me|what can you do|can you help me)$/],
+ ["compl",/^(harikasin|mukemmelsin|aferin|bravo|tebrikler|cok iyisin|bayildim|eline saglik|good job|well done|great job|nice|awesome|you are great|you re great)$/],
+ ["sorry",/^(ozur dilerim|pardon|kusura bakma|affedersin|sorry|my bad|excuse me)$/],
+ ["ok",/^(tamam|tamamdir|anladim|peki|okay|ok|olur|evet|hayir|anlasildi|got it|alright|sure|yes|no)$/],
+ ["ai",/^(robot musun|insan misin|yapay zeka misin|bot musun|gercek misin|are you a robot|are you human|are you an ai|are you a bot|are you real)$/],
+ ["learn",/^(ogrenebiliyor musun|nasil ogreniyorsun|ogrenir misin|bana ogret|can you learn|how do you learn|do you learn)$/],
+ ["joke",/^(saka yap|fikra anlat|espri yap|bir saka|tell me a joke|joke|make me laugh)$/],
+ ["bored",/^(sikildim|canim sikildi|i m bored|im bored|bored)$/]
+];
+const SM_TXT={
+ greet:[["Merhaba! Ben Wall-E. Demir çelik, ticaret önlemleri veya GTİP hakkında ne öğrenmek istersiniz?","Selam! Çelik piyasası, damping, korunma önlemleri ya da CBAM hakkında sorabilirsiniz.","Merhaba, hoş geldiniz. Bugün hangi konuda yardımcı olabilirim?"],["Hello! I'm Wall-E. What would you like to know about iron and steel, trade measures or HS codes?","Hi! Ask me about steel markets, anti-dumping, safeguards or CBAM.","Hello, welcome. What can I help with today?"]],
+ how:[["İyiyim, teşekkür ederim; çalışmaya hazırım. Siz nasılsınız? İsterseniz çelikle ilgili bir şey soralım.","Her şey yolunda, teşekkürler. Sizin gününüz nasıl geçiyor?"],["I'm doing well, thanks, and ready to work. How are you? Ask me anything about steel when you like.","All good here, thank you. How is your day going?"]],
+ fine:[["Sevindim! Peki, bugün çelik tarafında neye bakmak istersiniz?"],["Glad to hear it! What would you like to look at on the steel side today?"]],
+ thanks:[["Rica ederim! Başka bir sorunuz olursa buradayım.","Ne demek, her zaman. Devam edelim mi?"],["You're welcome! I'm here if you have more questions.","Anytime. Shall we continue?"]],
+ bye:[["Görüşmek üzere! Yeni veriler geldiğinde SteelShield'da sizi bekliyor olacak.","Hoşça kalın, iyi çalışmalar."],["See you soon! SteelShield will have fresh data whenever you're back.","Goodbye, and good luck with your work."]],
+ who:[["Ben Wall-E, SteelShield'ın demir çelik asistanıyım. Ticaret önlemlerini, GTİP bilgisini ve öğretilmiş kaynaklı bilgileri kullanarak cevap veririm."],["I'm Wall-E, SteelShield's iron and steel assistant. I answer from the trade-measure records, HS information and sourced answers I have been taught."]],
+ can:[["Şunları yapabilirim: önlem kayıtlarını bulmak ([#numara] ile göstermek), damping/korunma/Section 232/CBAM'ı açıklamak, GTİP ve üretim yöntemleri hakkında kaynaklı bilgi vermek, son haberleri özetlemek. Bilmediğimi sorarsanız bana öğretebilirsiniz."],["I can find measure records (cited as [#id]), explain anti-dumping, safeguards, Section 232 and CBAM, give sourced information on HS codes and steelmaking, and point to the latest news. If I don't know something you can teach me."]],
+ compl:[["Teşekkür ederim, sevindim! Devam edelim mi?"],["Thank you, that's kind! Shall we continue?"]],
+ sorry:[["Sorun değil, lütfen devam edin."],["No problem at all, please go on."]],
+ ok:[["Tamam. Başka bir konuda yardımcı olabilir miyim?"],["Okay. Is there anything else I can help with?"]],
+ ai:[["Ben bir yazılım asistanıyım. Büyük bir dil modeli değilim: SteelShield kayıtları ve öğretilmiş, kaynaklı bilgilerle çalışırım; bilmediğimde uydurmam."],["I'm a software assistant. I'm not a large language model: I work from SteelShield records and sourced answers I've been taught, and I don't make things up when I don't know."]],
+ learn:[["Evet, bu şekilde: bana bir bilgi ve kaynağı öğretirsiniz (başlıktaki öğret düğmesi), inceleme sonrası onaylanınca sonraki sorularda kullanırım. Model ağırlıklarım değişmez, bilgi tabanım büyür."],["Yes, in this way: you teach me an answer and its source (the teach button in the header); once it's reviewed and approved I use it in later questions. My model doesn't change, my knowledge base grows."]],
+ joke:[["Espri yeteneğim sınırlı, çelik bilgisinde daha iyiyim. Yine de bir şey önereyim: bugünün çelik haberlerine bakalım mı?"],["My sense of humor is limited; I'm better with steel facts. Shall we look at today's steel news instead?"]],
+ bored:[["Anlıyorum. İsterseniz çelik dünyasından bir şeyler keşfedelim: örneğin çelik nasıl üretilir ya da hangi önlemler yeni."],["Understood. Let's explore something from the steel world, such as how steel is made or which measures are new."]]
+};
+const SM_SUG=[["Çelik nasıl üretilir?","Son çelik haberleri","Damping nedir?"],["How is steel made?","Latest steel news","What is anti-dumping?"]];
+function wSmall(text){const n=SM_NORM(text);if(!n||n.length>48||n.split(" ").length>7)return null;if(/celik|steel|demir|iron|damping|gtip|tarif|cbam|\b232\b|hrc|#\d/.test(n))return null;
+  for(const [k,re] of SM_RULES){if(re.test(n)){const i=wTr()?0:1,v=SM_TXT[k][i];let r=v[W.msgs.length%v.length];if(k==="greet"){const h=new Date().getHours();if(/gunaydin|tunaydin|good morning/.test(n))r=(i?"Good morning! ":"Günaydın! ")+r.replace(/^(Merhaba|Selam|Hello|Hi)[!,.]?\s*/,"");else if(/aksam|evening/.test(n))r=(i?"Good evening! ":"İyi akşamlar! ")+r.replace(/^(Merhaba|Selam|Hello|Hi)[!,.]?\s*/,"")}return{reply:r,sug:SM_SUG[i]}}}
+  return null}
 /* ---------- Wall-E learning: taught answers (reviewed before use) and a log of unanswered questions ---------- */
 const WT_LABEL=()=>wTr()?"Bunu Wall-E'ye öğret":"Teach Wall-E this";
 const WT_STOP=new Set("the and for are was what which how does with from that this about nedir neler nasıl için olan bir ile ama veya gibi daha çok mı mi mu mü ne bu şu bana bilgi ver anlat acaba var mı der die das und ist ein eine wie was für auf von mit".split(" "));
