@@ -33,6 +33,11 @@ Actions sekmesi → **Update news** → **Run workflow**. Sonrası otomatik (2 s
 ## Kendi alan adınıza geçerken
 `index.html`, `robots.txt`, `sitemap.xml` içindeki `https://karakasilgin.github.io/steelshield` adresini yeni alan adıyla değiştirin (sed ile tek komut), Pages ayarında Custom domain girin, `legal.html` içindeki `OP` satırını güncelleyin.
 
+## GitHub Pages dışına taşıma (Cloudflare Pages / Netlify vb.)
+1. Depoyu sağlayıcıya bağlayın: build komutu boş, çıktı dizini `/` (kök). `_headers` dosyası (güvenlik başlıkları + önbellek) Cloudflare Pages ve Netlify'da otomatik okunur; Supabase adresi `connect-src` içinde zaten izinlidir.
+2. Supabase edge function'larında (`wall-e`, `register`) `ALLOWED` listesine yeni alan adını ekleyip yeniden dağıtın; Supabase Auth ayarında site URL'sini güncelleyin.
+3. `index.html`, `robots.txt`, `sitemap.xml` içindeki adresi değiştirin. Saatlik GitHub Action aynı depoya commit atmaya devam eder, sağlayıcı her commit'te otomatik yeniden yayınlar.
+
 ## Sınırlar
 - Sunucu yok: e-posta/push uyarısı, hesap ve çok kullanıcılı izleme listesi yok; uyarılar yalnızca sayfa açıkken çalışır.
 - Yeni önlem kayıtları `data.js` / `wto.js` güncellenince görünür; haberler otomatik gelir ama doğrulanmış veri değildir.
