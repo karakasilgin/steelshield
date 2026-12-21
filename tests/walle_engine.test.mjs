@@ -70,3 +70,28 @@ test("output safety: only https links, no html, bounded length", () => {
   const n = answer(evil, [{ role: "user", content: "steel news hrc" }]); assert.ok(!/http:\/\/evil/.test(n.reply));
 });
 test("performance: answers 100 questions quickly", () => { const t = Date.now(); for (let i = 0; i < 100; i++) ask("Çin'den HRC ithalatına anti-damping var mı?"); assert.ok(Date.now() - t < 3000, (Date.now() - t) + "ms"); });
+
+test("suggestions: every answer offers up to 4 follow-ups, never the question just asked", () => {
+  for (const q of ["Çin'den HRC anti-damping", "Section 232 nedir?", "merhaba", "pasta tarifi", "India anti-dumping rebar", "CBAM"]) {
+    const r = ask(q); assert.ok(Array.isArray(r.suggestions) && r.suggestions.length >= 1 && r.suggestions.length <= 4, q);
+    assert.equal(new Set(r.suggestions).size, r.suggestions.length);
+    assert.ok(!r.suggestions.some((s) => norm(s) === norm(q)), "echoes the question: " + q);
+    for (const s of r.suggestions) assert.ok(s.length <= 80);
+  }
+});
+test("suggestions after a measure answer point to its record detail", () => {
+  const r = ask("Çin'den HRC anti-damping"); const first = ids(r)[0];
+  assert.ok(r.suggestions.some((s) => s.includes("#" + first)));
+});
+test("detail follow-up shows the full record from the previous answer and only real data", () => {
+  const r1 = ask("US rebar anti-dumping", "en"); const id = ids(r1)[0];
+  const r2 = ask("show details", "en", [{ role: "user", content: "US rebar anti-dumping" }, { role: "assistant", content: r1.reply }]);
+  assert.equal(r2.kind, "detail"); assert.deepEqual(ids(r2), [id]); assert.ok(r2.reply.includes("[#" + id + "]"));
+  const m = D.measures.find((x) => x.id === id);
+  for (const e of (m.tl || []).slice(-6)) assert.ok(r2.reply.includes(String(e[0]).slice(0, 10)));
+  const r3 = ask("#1 details", "en"); assert.equal(r3.kind, "detail"); assert.ok(r3.reply.includes("[#1]"));
+  const r4 = ask("details of #99999", "en"); assert.equal(r4.kind, "none");
+});
+test("small talk: who are you / how are you get a direct answer, not 'not found'", () => {
+  assert.equal(ask("Sen kimsin?").kind, "who"); assert.equal(ask("how are you").kind, "chat"); assert.equal(ask("nasılsın").kind, "chat");
+});

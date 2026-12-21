@@ -59,6 +59,11 @@ main{padding:20px;max-width:1520px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .hd small,.note{color:var(--mute);font-size:12px}
+.qlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.qlink{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:54px}
+.qlink:hover{border-color:var(--cob)}.qlink b{font-weight:600;font-size:13px}.qlink small{color:var(--mute);font-size:11px}
+.more{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0}.more>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸ ";color:var(--mute)}.more[open]>summary::before{content:"▾ "}.more[open]{display:grid;gap:16px;padding-bottom:16px}.more>.card,.more>.g3{margin:0 16px}
+@media print{.rail,.top,.tabbar,.wfab,#wPanel,.toasts,.btn,.filters,#colMenu,#selInfo,#tblCount{display:none!important}.app{display:block}.view{display:none!important}#v-explorer{display:block!important}main{padding:0;max-width:none}.card{border:0;padding:0}.scroll{overflow:visible}table{font-size:9px}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .kpi{text-align:left;cursor:pointer;transition:border-color .15s}.kpi:hover{border-color:color-mix(in srgb,var(--cob) 60%,transparent)}
 .kpi .l{color:var(--mute);font-size:12px}.kpi .v{font:600 30px/1.1 "JetBrains Mono";margin:6px 0 2px}
@@ -229,7 +234,7 @@ summary{min-height:44px;align-items:center}
 <main>
 <section class="view" id="v-home"><div class="home" id="home"></div></section>
 <section class="view" id="v-news">
-<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Steel &amp; trade news</h2><span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a><span class="pill" id="newsUpd" hidden><span>Updated</span> <b id="newsAgo"></b></span></span></div>
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Steel &amp; trade news</h2><span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a><a class="btn" href="exports/steelshield-news.pdf" download>Latest news (.pdf)</a><span class="pill" id="newsUpd" hidden><span>Updated</span> <b id="newsAgo"></b></span></span></div>
 <p class="note" style="margin:6px 0 0">Headlines and links only. Each story opens on the publisher's site. Refreshed about every 2 hours.</p>
 <div class="nctl"><div class="seg" id="nCat"><button data-c="all" class="on">All</button><button data-c="trade">Trade defense</button><button data-c="prices">Prices</button><button data-c="cbam">CBAM</button><button data-c="industry">Industry</button></div><div class="seg" id="nLang"><button data-l="all" class="on">All</button><button data-l="en">EN</button><button data-l="tr">TR</button></div><input id="nQ" type="search" placeholder="Search headlines…" aria-label="Search headlines"></div>
 <div class="ntts" id="nTts" hidden><button class="btn pri" id="ttsPlay" type="button"></button><button class="btn" id="ttsStop" type="button" hidden>Stop</button><label class="ttsr">Speed<select id="ttsRate" aria-label="Reading speed"><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option></select></label><span class="note" id="ttsMsg" aria-live="polite"></span></div>
@@ -237,22 +242,32 @@ summary{min-height:44px;align-items:center}
 <p class="note" style="margin-top:16px">Compiled from Google News and worldsteel RSS feeds; headlines and trademarks belong to their publishers. Not verified by SteelShield.</p>
 </section>
 <section class="view" id="v-overview">
+  <div class="qlinks" id="qlinks" role="navigation" aria-label="Shortcuts">
+    <button class="qlink" data-v="explorer"><b>Measures Explorer</b><small>Search, filter, export</small></button>
+    <button class="qlink" data-v="simulator"><b>Landed Cost Simulator</b><small>Duty and CBAM cost</small></button>
+    <button class="qlink" data-v="alerts"><b>Alerts & Watchlist</b><small>Your rules and alerts</small></button>
+    <button class="qlink" data-v="news"><b>News</b><small>Latest headlines</small></button>
+    <button class="qlink" data-v="pipeline"><b>Pipeline & Health</b><small>Data status</small></button>
+    <button class="qlink" data-act="walle"><b>Wall-E</b><small>Ask the assistant</small></button>
+  </div>
   <div class="kpis" id="kpis"></div>
-  <div class="card" id="wtoCard"></div>
-  <div class="card" id="wtoChart"></div>
-  <div class="card" id="wtoDb"></div>
-  <div class="g3" id="analytics"></div>
   <div class="g2">
     <div class="card"><div class="hd"><h2>Global trade defense map</h2><div class="seg" id="mapMode"><button data-m="imp" class="on">Imposing</button><button data-m="tgt">Targeted</button></div></div>
       <div class="map" id="map"></div><div class="legend">Fewer <i></i> More measures · EU members aggregated · click a country for its profile</div></div>
     <div class="card"><div class="hd"><h2>Regulatory feed</h2><small id="feedCount"></small></div><div class="fpills" id="feedPills"></div><div class="feed" id="feed"></div></div>
   </div>
+  <details class="more" id="moreOv"><summary>More analytics: WTO notifications, breakdowns, TRQ monitor</summary>
+  <div class="card" id="wtoCard"></div>
+  <div class="card" id="wtoChart"></div>
+  <div class="card" id="wtoDb"></div>
+  <div class="g3" id="analytics"></div>
   <div class="card" id="quotaCard"><div class="hd"><h2>Steel TRQ monitor</h2><small>Quota volumes from official texts · utilization needs the live TARIC / HMRC / CBSA feed</small></div><div id="quotas"></div></div>
+  </details>
 </section>
 
 <section class="view" id="v-explorer">
   <div class="card">
-    <div class="hd"><h2>Global measures explorer</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="note" id="selInfo"></span><button class="btn" id="csvBtn">CSV</button><button class="btn" id="xlsxBtn">Excel (.xlsx)</button><button class="btn" id="copyBtn">Copy table</button>
+    <div class="hd"><h2>Global measures explorer</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="note" id="selInfo"></span><button class="btn" id="csvBtn">CSV</button><button class="btn" id="xlsxBtn">Excel (.xlsx)</button><button class="btn" id="pdfBtn" title="Opens the print dialog: choose Save as PDF">PDF</button><button class="btn" id="copyBtn">Copy table</button>
       <details class="ms" id="colMenu"><summary>Columns</summary><div class="dd" id="colList"></div></details></div></div>
     <div class="filters" id="filters"></div>
     <div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -329,7 +344,7 @@ summary{min-height:44px;align-items:center}
     <p class="note">This page cannot browse agency websites itself. “Sync now” re-downloads the latest published dataset (kept current by Claude’s checks of the official sources), then runs the diff engine: per-record SHA-256 content hash vs. the last stored hash, so new and changed cases are counted for real. Live agency fetching belongs to the backend cron (/api/cron/hourly-sync).</p></div>
   <div class="card"><div class="hd"><h2>Sync log</h2><small id="logInfo"></small></div>
     <div class="scroll"><table><thead><tr><th>Started</th><th>Status</th><th class="r">Scanned</th><th class="r">New</th><th class="r">Updated</th><th class="r">Duration</th><th>Diagnostics</th></tr></thead><tbody id="logTbl"></tbody></table></div></div>
-<div class="card"><div class="hd"><h2>Excel downloads</h2></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="exports/steelshield-measures.xlsx" download>Measures database (.xlsx)</a><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a></div><p class="note" style="margin:12px 0 0">Rebuilt automatically from the published data files and the news feed; the news history is kept.</p></div>
+<div class="card"><div class="hd"><h2>Downloads (Excel and PDF)</h2></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="exports/steelshield-measures.xlsx" download>Measures database (.xlsx)</a><a class="btn" href="exports/steelshield-news.xlsx" download>News archive (.xlsx)</a><a class="btn" href="exports/steelshield-measures.pdf" download>Measures report (.pdf)</a><a class="btn" href="exports/steelshield-news.pdf" download>Latest news (.pdf)</a></div><p class="note" style="margin:12px 0 0">Rebuilt automatically from the published data files and the news feed; the news history is kept.</p></div>
 </section>
 <p class="note" style="margin-top:16px">Dataset compiled 7 Dec 2026 from official sources linked on each record. “—” means a value was not verified and is intentionally left blank. Not legal advice; confirm against the official text before customs filing.</p>
 <p class="note" id="legalLinks"><a href="legal.html#terms">Terms of use / Kullanım koşulları</a> · <a href="legal.html#privacy">Privacy / Gizlilik</a> · <a href="legal.html#sources">Data sources &amp; attribution / Veri kaynakları</a></p>
@@ -582,7 +597,7 @@ function feedItems(){return D.flatMap(m=>m.tl.filter(t=>/^\d{4}-\d{2}-\d{2}$/.te
 function rFeed(){
   const pills=[["","All"],...Object.entries(TYPES)];
   $("#feedPills").innerHTML=pills.map(([k,l])=>`<button data-ft="${k}" class="${S.feedType===k?"on":""}">${l}</button>`).join("");
-  const it=feedItems().filter(x=>!S.feedType||x.m.type===S.feedType).slice(0,40);
+  const it=feedItems().filter(x=>!S.feedType||x.m.type===S.feedType).slice(0,6);
   $("#feedCount").textContent=`${it.length} latest events`;
   $("#feed").innerHTML=it.map(x=>`<button class="fi" data-id="${x.m.id}" style="border-left-color:${x.m.st==="INITIATION"?"var(--amb)":x.m.st==="EXPIRED"?"var(--emr)":"var(--cob)"}">
     <div class="meta"><span class="m">${x.d}</span><span class="ty ${x.m.type}">${TYPES[x.m.type]}</span><span>${esc(cname(x.m.imp))} → ${esc(tgtTxt(x.m))}</span></div>
@@ -777,6 +792,7 @@ function palGo(i){const x=palList[i];if(!x)return;palClose();x.a()}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const t=e.target;
+  const ql=t.closest(".qlink");if(ql){if(ql.dataset.act==="walle"){const f=$("#wFab");if(f)f.click();return}return go(ql.dataset.v)}
   const nav=t.closest(".nav[data-v],.tabbar [data-v],.brand[data-v]");if(nav)return go(nav.dataset.v);
   if(t.closest("#collapse"))return $("#rail").classList.toggle("c");
   if(t.closest("[data-close]")||t.id==="scrim")return closeDrawer();
@@ -816,6 +832,7 @@ $("#theme").onclick=()=>{const h=document.documentElement;h.dataset.mode=h.datas
 $("#aAdd").onclick=()=>{const r={id:Date.now(),name:$("#aN").value.trim()||"Untitled rule",o:$("#aO").value,i:$("#aI").value,p:$("#aP").value,h:$("#aH").value.replace(/[^0-9]/g,""),t:$("#aT").value,on:true};
   if(!r.o&&!r.i&&!r.p&&!r.h&&!r.t)return toast("Set at least one condition","var(--crim)");rules.unshift(r);saveRules();$("#aN").value="";const n=D.filter(m=>ruleHit(r,m)).length;toast(`Rule created — matches ${n} existing record(s)`,"var(--emr)");rAlerts()};
 $("#csvBtn").onclick=()=>download(`steelshield-${new Date().toISOString().slice(0,10)}.csv`,new Blob(["﻿"+toCSV(exportRows())],{type:"text/csv"}));
+$("#pdfBtn").onclick=()=>{go("explorer");setTimeout(()=>window.print(),150)};
 $("#xlsxBtn").onclick=()=>{if(!window.XLSX)return toast("Excel library not loaded — use CSV","var(--crim)");const ws=XLSX.utils.json_to_sheet(exportRows().map(flat));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Measures");const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});download(`steelshield-${new Date().toISOString().slice(0,10)}.xlsx`,new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))};
 $("#copyBtn").onclick=async()=>{const r=exportRows();const tsv=toCSV(r).replace(/","/g,"\t").replace(/^"|"$/gm,"");try{await navigator.clipboard.writeText(tsv);toast(`${r.length} rows copied — paste into Excel`,"var(--emr)")}catch(e){toast("Clipboard blocked","var(--crim)")}};
 const tip=$("#tip");
@@ -914,9 +931,10 @@ if(TTS.ok){const bar=$("#nTts");if(bar)bar.hidden=false;ttsUi();try{speechSynthe
   $("#nQ").addEventListener("input",()=>ttsStop());addEventListener("hashchange",()=>{if(!/news/.test(location.hash))ttsStop()});addEventListener("pagehide",()=>{try{speechSynthesis.cancel()}catch(e){}})}
 const _rNews=rNews;rNews=function(){_rNews();ttsMark()};
 /* ---------- Wall-E: iron & steel assistant ---------- */
-const W={open:false,busy:false,msgs:[]};
+const W={open:false,busy:false,msgs:[],sug:[]};
 try{W.msgs=JSON.parse(sessionStorage.getItem("ss2_wchat")||"[]").filter(m=>m&&(m.role==="user"||m.role==="assistant")&&typeof m.content==="string").slice(-40)}catch(e){}
-const wSave=()=>{try{sessionStorage.setItem("ss2_wchat",JSON.stringify(W.msgs.slice(-40)))}catch(e){}};
+try{W.sug=JSON.parse(sessionStorage.getItem("ss2_wsug")||"[]").filter(x=>typeof x==="string").slice(0,4)}catch(e){}
+const wSave=()=>{try{sessionStorage.setItem("ss2_wchat",JSON.stringify(W.msgs.slice(-40)));sessionStorage.setItem("ss2_wsug",JSON.stringify(W.sug||[]))}catch(e){}};
 const wTr=()=>LG==="tr";
 function wMd(s){let h=esc(s);const LK=[];h=h.replace(/\[([^\]\n]{1,80})\]\((https:\/\/[^\s)]+)\)/g,(m,t,u)=>{LK.push(`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`);return"\u0001"+(LK.length-1)+"\u0002"});h=h.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");h=h.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:]|$)/g,"$1<i>$2</i>");
   h=h.replace(/\[#(\d{1,4})\]/g,(m,i)=>D.some(x=>x.id==i)?`<button type="button" class="cite" data-id="${i}">#${i}</button>`:"#"+i);
@@ -927,17 +945,17 @@ function wRender(){const log=$("#wLog");if(!log)return;
   log.innerHTML=`<div class="wm a">${wMd(hi)}</div>`+W.msgs.map(m=>`<div class="wm ${m.role==="user"?"u":"a"}">${m.role==="user"?"<p>"+esc(m.content).replace(/\n/g,"<br>")+"</p>":wMd(m.content)}</div>`).join("")+(W.busy?`<div class="wm a wtyp" aria-label="Thinking"><span></span><span></span><span></span></div>`:"");
   log.scrollTop=log.scrollHeight;
   const chips=wTr()?["Section 232 nedir, çeliği nasıl etkiler?","Türkiye menşeli HRC için hangi önlemler var?","BOF ve EAF çelik üretimi farkı nedir?","GTİP 7208 ile 7209 arasındaki fark?"]:["What is Section 232 and how does it affect steel?","Which measures apply to Turkish HRC?","BF-BOF vs EAF steelmaking: what's the difference?","HS 7208 vs 7209: what's the difference?"];
-  $("#wChips").innerHTML=W.msgs.length?"":chips.map(c=>`<button type="button" class="wchip">${esc(c)}</button>`).join("");
+  const sg=W.msgs.length?(W.busy?[]:W.sug):chips;$("#wChips").innerHTML=sg.map(c=>`<button type="button" class="wchip">${esc(c)}</button>`).join("");$("#wChips").classList.toggle("fu",!!W.msgs.length&&sg.length>0);$("#wChips").dataset.l=wTr()?"Önerilen sorular":"Suggested questions";
   $("#wIn").placeholder=wTr()?"Demir çelik hakkında bir şey sorun…":"Ask anything about iron and steel…";$("#wSend").disabled=W.busy}
 function wOpen(v){W.open=v;$("#wPanel").hidden=!v;$("#wFab").setAttribute("aria-expanded",String(v));$("#wFab").classList.toggle("on",v);if(v){wRender();setTimeout(()=>$("#wIn").focus(),30)}else $("#wFab").focus()}
 const wErr={rate_limited:["You have reached the hourly question limit. Please try again a little later.","Saatlik soru sınırına ulaştınız. Biraz sonra tekrar deneyin."],daily_cap:["Wall-E has reached today's usage limit. Please come back tomorrow.","Wall-E bugünkü kullanım sınırına ulaştı. Yarın tekrar deneyin."],not_configured:["Wall-E is not switched on yet.","Wall-E henüz etkinleştirilmedi."],unavailable:["Wall-E is temporarily unavailable. Please try again shortly.","Wall-E şu an kullanılamıyor. Birazdan tekrar deneyin."]};
 async function wSend(text){text=(text||"").trim();if(W.busy||!text)return;W.busy=true;W.msgs.push({role:"user",content:text.slice(0,1200)});wSave();$("#wIn").value="";$("#wIn").style.height="";wRender();
   let reply=null,err=null;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
   try{const r=await fetch(SB+"/functions/v1/wall-e",{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify({messages:W.msgs.slice(-8),lang:LG}),signal:ac.signal});const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.reply)reply=j.reply;else err=(wErr[j.error]||["Something went wrong. Please try again.","Bir şeyler ters gitti. Lütfen tekrar deneyin."])[wTr()?1:0]}catch(e){err=(e&&e.name==="AbortError"?["That took too long. Please try again.","Çok uzun sürdü. Lütfen tekrar deneyin."]:["Could not reach Wall-E. Check your connection and try again.","Wall-E'ye ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."])[wTr()?1:0]}
+    if(r.ok&&j.reply){reply=j.reply;W.sug=Array.isArray(j.suggestions)?j.suggestions.filter(x=>typeof x==="string"&&x).slice(0,4):[]}else err=(wErr[j.error]||["Something went wrong. Please try again.","Bir şeyler ters gitti. Lütfen tekrar deneyin."])[wTr()?1:0]}catch(e){err=(e&&e.name==="AbortError"?["That took too long. Please try again.","Çok uzun sürdü. Lütfen tekrar deneyin."]:["Could not reach Wall-E. Check your connection and try again.","Wall-E'ye ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."])[wTr()?1:0]}
   clearTimeout(to);W.busy=false;if(reply){W.msgs.push({role:"assistant",content:reply});wSave()}else{W.msgs.pop();wSave();wRender();const l=$("#wLog");l.insertAdjacentHTML("beforeend",`<div class="wm a werr" role="alert"><p>${esc(err)}</p></div>`);l.scrollTop=l.scrollHeight;$("#wIn").value=text;return}wRender()}
 $("#lang").addEventListener("change",()=>setTimeout(wRender,80));$("#wFab").addEventListener("click",()=>wOpen(!W.open));$("#wClose").addEventListener("click",()=>wOpen(false));
-$("#wNew").addEventListener("click",()=>{if(W.busy)return;W.msgs=[];wSave();wRender()});
+$("#wNew").addEventListener("click",()=>{if(W.busy)return;W.msgs=[];W.sug=[];wSave();wRender()});
 $("#wForm").addEventListener("submit",e=>{e.preventDefault();wSend($("#wIn").value)});
 $("#wIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();wSend($("#wIn").value)}});
 $("#wIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});

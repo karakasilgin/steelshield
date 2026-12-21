@@ -1,6 +1,7 @@
 // Collects steel / trade-defense headlines from public RSS feeds into news.json.
 // Stores only: headline, link, publisher, date, category, language. No article text.
 import { readFile, writeFile } from "node:fs/promises";
+import { keepItem } from "./lib/sources.mjs";
 
 export const FEEDS = [
   { id: "gn-trade-en", l: "en", url: gn('steel (anti-dumping OR antidumping OR countervailing OR safeguard OR "Section 232" OR tariff OR quota)', "en") },
@@ -11,6 +12,9 @@ export const FEEDS = [
   { id: "gn-trade-tr", l: "tr", url: gn("çelik (damping OR ithalat OR tarife OR gümrük OR kota OR korunma)", "tr") },
   { id: "gn-price-tr", l: "tr", url: gn("çelik (hurda OR HRC OR inşaat demiri OR fiyat OR cevher)", "tr") },
   { id: "gn-cbam-tr", l: "tr", url: gn("CBAM çelik OR karbon sınır düzenlemesi çelik", "tr") },
+  // Restricted to established outlets (Google News site: operator) so that good sources are always searched.
+  { id: "gn-pro-en", l: "en", url: gn('steel (anti-dumping OR safeguard OR tariffs OR imports OR prices) (site:reuters.com OR site:steelorbis.com OR site:gmk.center OR site:eurometal.net OR site:bigmint.co OR site:fastmarkets.com OR site:spglobal.com OR site:mining.com OR site:recyclingtoday.com OR site:ft.com OR site:bloomberg.com)', "en") },
+  { id: "gn-pro-tr", l: "tr", url: gn("çelik (damping OR ithalat OR tarife OR hurda OR ihracat) (site:aa.com.tr OR site:bloomberght.com OR site:dunya.com OR site:ekonomim.com OR site:hurriyet.com.tr OR site:haberturk.com OR site:trthaber.com OR site:sabah.com.tr)", "tr") },
   { id: "worldsteel", l: "en", url: "https://worldsteel.org/feed/", direct: "worldsteel" },
 ];
 function gn(q, lang) {
@@ -56,11 +60,13 @@ async function main() {
     } catch (e) { console.log("FAIL", f.id, String(e)); }
   }
   if (!ok) { console.log("all feeds failed; keeping previous news.json"); return; }
-  const cutoff = Date.now() - 10 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [];
+  const cutoff = Date.now() - 10 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [], perPub = {};
   for (const it of [...got, ...(prev.items || [])].sort((a, b) => new Date(b.d) - new Date(a.d))) {
     const t = Date.parse(it.d);
-    if (t < cutoff || t > now || !RELEVANT.test(it.t)) continue;
-    const k = key(it.t); if (seen.has(k)) continue; seen.add(k);
+    if (t < cutoff || t > now || !RELEVANT.test(it.t) || !keepItem(it)) continue;
+    const k = key(it.t); if (seen.has(k)) continue;
+    if ((perPub[it.s] = (perPub[it.s] || 0) + 1) > 12) continue; // no single outlet dominates the list
+    seen.add(k);
     items.push({ ...it, c: it.f === "worldsteel" ? "industry" : classify(it.t) });
   }
   const out = { updated: new Date().toISOString(), feeds: ok + "/" + FEEDS.length, items: items.slice(0, 160) };

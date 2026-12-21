@@ -132,10 +132,14 @@ export function analyze(text, idx) {
   const greet = toks.length <= 4 && toks.some((t) => ["merhaba", "selam", "hello", "hi", "hey", "gunaydin", "iyi", "slm", "meraba"].includes(t)) && !countries.length;
   const thanks = toks.length <= 5 && toks.some((t) => t.startsWith("tesekk") || t.startsWith("sagol") || t.startsWith("thank") || t === "eyvallah");
   const help = (toks.length <= 7) && (has("yardim") || hasT("help") || /(ne yapabil|neler yapabil|what can you|neyi biliyor)/.test(pad));
+  const who = /(kimsin|sen kimsin|adin ne|ne is yapar|who are you|what are you|your name)/.test(pad.replace(/^ | $/g, ""));
+  const chat = toks.length <= 5 && (/(nasilsin|naber|nasil gidiyor|how are you|how s it going|how is it going|whats up|what s up)/.test(pad));
+  const detail = /(detay|ayrinti|daha fazla|devam|details|detail|tell me more|more info|expand|full record)/.test(pad) || /\[?#\d{1,4}\]?/.test(rawText);
+  const refIds = [...rawText.matchAll(/#(\d{1,4})/g)].map((x) => +x[1]);
   const domain = stems.some((s) => DOMAIN_S.has(s)) || types.length > 0 || cats.length > 0 || hs.length > 0;
   const qs = [];
   for (const s of stems) { if (STOP.has(s)) continue; qs.push(s); if (EXPAND_S[s]) qs.push(...EXPAND_S[s]); }
-  return { unknown, toks, stems, qs, countries, roles, types, cats, hs, defn, wantsNews, wantsCount, wantsList, wantsWto, wantsOld, greet, thanks, help, domain };
+  return { unknown, who, chat, detail, refIds, toks, stems, qs, countries, roles, types, cats, hs, defn, wantsNews, wantsCount, wantsList, wantsWto, wantsOld, greet, thanks, help, domain };
 }
 
 function bm25(idx, doc, qs) {
@@ -263,6 +267,41 @@ function card(idx, m, lg, t) {
   return lines.join("\n");
 }
 
+
+const CAT_L = { HRC: ["sıcak haddelenmiş rulo (HRC)", "hot-rolled coil (HRC)"], CRC: ["soğuk haddelenmiş rulo (CRC)", "cold-rolled coil (CRC)"], HDG: ["galvanizli/kaplamalı çelik", "coated/galvanised steel"], REBAR: ["inşaat demiri", "rebar"], WIRE_ROD: ["filmaşin", "wire rod"], SECTION_BEAM: ["profil ve kirişler", "sections and beams"], PIPE_TUBE: ["boru", "pipes and tubes"], STAINLESS: ["paslanmaz çelik", "stainless steel"], SEMI_FINISHED: ["yarı mamul", "semi-finished steel"] };
+const STARTERS = { tr: ["Çin'den HRC ithalatına anti-damping var mı?", "Section 232 nedir?", "BF-BOF ile EAF farkı nedir?", "Son çelik haberleri"], en: ["Is there anti-dumping on HRC from China?", "What is Section 232?", "BF-BOF vs EAF: what's the difference?", "Latest steel news"] };
+const TERM_Q = { ANTI_DUMPING: ["Damping marjı nedir?", "What is a dumping margin?"], CVD: ["Telafi edici vergi nedir?", "What is a countervailing duty?"], SAFEGUARD: ["Korunma önlemi ne kadar sürer?", "How long does a safeguard last?"], SECTION_232: ["Section 232 nedir?", "What is Section 232?"], CBAM: ["CBAM nedir?", "What is CBAM?"], EXPORT_RESTRICTION: ["İhracat kısıtı nedir?", "What is an export restriction?"] };
+const OTHER_T = { ANTI_DUMPING: ["SAFEGUARD", "CVD"], CVD: ["ANTI_DUMPING", "SAFEGUARD"], SAFEGUARD: ["ANTI_DUMPING", "SECTION_232"], SECTION_232: ["ANTI_DUMPING", "SAFEGUARD"], CBAM: ["SAFEGUARD", "ANTI_DUMPING"], EXPORT_RESTRICTION: ["ANTI_DUMPING"] };
+const GL_Q = { antidumping: ["Anti-damping nedir?", "What is anti-dumping?"] };
+function sugg(idx, lg, o) {
+  const li = lg === "tr" ? 0 : 1, out = [], lq = norm(o.last || ""), add = (x) => { x = clip(x, 80); if (x && !out.includes(x) && norm(x) !== lq) out.push(x); };
+  const tl = (k) => (TYPE_L[k] || [k, k])[li];
+  const m = o.top;
+  if (m) {
+    add(lg === "tr" ? `#${m.id} detaylarını göster` : `Show details of #${m.id}`);
+    const c = m.imp && cname(idx, m.imp, lg);
+    for (const k of OTHER_T[m.type] || []) { if (c && !(o.types || []).includes(k) && idx.ms.some((x) => x.type === k && (x.imp === m.imp || (x.tgt || []).includes(m.imp)))) { add(lg === "tr" ? `${c} için ${tl(k)} kaydı var mı?` : `Is there a ${tl(k)} record involving ${c}?`); break; } }
+    if (TERM_Q[m.type]) add(TERM_Q[m.type][li]);
+    const cl = CAT_L[m.cat]; if (cl && !(o.cats || []).length) add(lg === "tr" ? `${cl[0]} için başka önlemler` : `Other measures on ${cl[1]}`);
+    add(lg === "tr" ? "Son çelik haberleri" : "Latest steel news");
+  }
+  for (const g of o.terms || []) add(lg === "tr" ? `${g.tr[0]} nedir?` : `What is ${g.en[0]}?`);
+  if (o.glType && TERM_Q[o.glType]) { const n = idx.ms.filter((x) => x.type === o.glType).length; if (n) add(lg === "tr" ? `${tl(o.glType)} kayıtlarını listele` : `List the ${tl(o.glType)} records`); }
+  if (o.kind === "wto" || o.kind === "count") { add(lg === "tr" ? "Toplam kaç önlem kaydı var?" : "How many measure records are there in total?"); add(lg === "tr" ? "DTÖ anti-damping dava sayısı" : "WTO anti-dumping case count"); }
+  if (o.kind === "noexact") { if ((o.types || []).length) add(lg === "tr" ? `${tl(o.types[0])} kayıtlarını listele` : `List the ${tl(o.types[0])} records`); add(lg === "tr" ? "Hangi ülkeler önlem uyguluyor?" : "Which countries impose measures?"); }
+  if (out.length < 3 || ["greet", "help", "none", "out", "thanks", "chat", "who"].includes(o.kind)) for (const x of STARTERS[lg]) add(x);
+  return out.slice(0, 4);
+}
+function detailCard(idx, m, lg, t) {
+  const L = lg === "tr" ? { tl: "Zaman çizelgesi", ex: "Kapsam / oranlar", agency: "Kurum", hs: "GTİP", full: "Özet" } : { tl: "Timeline", ex: "Scope / rates", agency: "Agency", hs: "HS codes", full: "Summary" };
+  const out = [card(idx, m, lg, t)];
+  if ((m.hs || []).length > 6) out.push(`${L.hs}: ${m.hs.join(", ")}`);
+  if (m.sum && String(m.sum).length > 230) out.push(`${L.full}: ${clip(m.sum, 900)}`);
+  const ex = (m.ex || []).filter((e) => e && (e.n || e.o)); if (ex.length) out.push(`**${L.ex}** (${ex.length})\n` + ex.slice(0, 8).map((e) => `- ${lbl(e.n || e.o, 60)}${e.r != null && e.r !== "" ? " — " + lbl(String(e.r), 20) + (typeof e.r === "number" ? "%" : "") : ""}`).join("\n") + (ex.length > 8 ? "\n- …" : ""));
+  const tl = (m.tl || []).filter((e) => e && e[0]); if (tl.length) out.push(`**${L.tl}**\n` + tl.slice(-6).map((e) => `- ${dateOf(e[0])} · ${clip(e[1], 160)}`).join("\n"));
+  return out.join("\n\n");
+}
+
 export function pickLang(text, hint) {
   if (hint === "tr") return "tr"; if (hint === "en") return "en";
   const s = String(text || "");
@@ -271,7 +310,7 @@ export function pickLang(text, hint) {
   return w.filter((x) => trw.includes(x)).length >= 1 ? "tr" : "en";
 }
 
-export function answer(idx, messages, langHint) {
+function answerCore(idx, messages, langHint) {
   const users = (messages || []).filter((m) => m.role === "user");
   const last = (users[users.length - 1] || {}).content || "";
   const lg = pickLang(last, langHint), t = L[lg], li = lg === "tr" ? 0 : 1;
@@ -346,6 +385,35 @@ export function answer(idx, messages, langHint) {
   if (!q.domain && !gl.length) return { reply: t.out, kind: "out" };
   if (gl.length) return { reply: glossAnswer(idx, gl, lg, t, li), kind: "glossary" };
   return { reply: t.none, kind: "none" };
+}
+
+const SMALL = {
+  tr: { who: "Ben Wall-E, SteelShield'in demir çelik asistanıyım. Önlem kayıtlarını, DTÖ listesini, haberleri ve çelik sözlüğünü tarayıp kaynaklı cevap veririm; bulamadığımı uydurmam.", chat: "İyiyim, teşekkürler. Demir çelik ticaret önlemleri, GTİP kodları ya da çelik terimleri hakkında ne öğrenmek istersiniz?", nodet: "Bu numaraya ait bir kayıt bulamadım. Önlem kartlarındaki [#numara] bağlantılarından birini yazabilirsiniz." },
+  en: { who: "I'm Wall-E, SteelShield's iron and steel assistant. I search the measure records, the WTO list, news and a steel glossary and answer with sources. I don't make things up.", chat: "Doing well, thanks. What would you like to know about steel trade measures, HS codes or steel terms?", nodet: "I couldn't find a record with that number. Try one of the [#id] links from a measure card." },
+};
+export function answer(idx, messages, langHint) {
+  const msgs = messages || [];
+  const users = msgs.filter((m) => m.role === "user");
+  const last = (users[users.length - 1] || {}).content || "";
+  const lg = pickLang(last, langHint), t = L[lg];
+  const q0 = analyze(last, idx);
+  const lastAsst = [...msgs].reverse().find((m) => m.role === "assistant");
+  const prevIds = lastAsst ? [...String(lastAsst.content).matchAll(/\[#(\d{1,4})\]/g)].map((x) => +x[1]) : [];
+  const byId = (id) => idx.ms.find((m) => m.id === id);
+  let res;
+  if (q0.who && q0.toks.length <= 6) res = { reply: SMALL[lg].who + "\n\n" + t.help, kind: "who" };
+  else if (q0.chat) res = { reply: SMALL[lg].chat, kind: "chat" };
+  else if (q0.detail && (q0.refIds.length || (prevIds.length && q0.toks.length <= 8))) {
+    const id = q0.refIds.length ? q0.refIds[0] : prevIds[0], m = byId(id);
+    res = m ? { reply: detailCard(idx, m, lg, t) + `\n\n${t.note} · ${idx.date || "—"}_`, kind: "detail", ids: [id], top: m } : { reply: SMALL[lg].nodet, kind: "none" };
+  } else res = answerCore(idx, msgs, langHint);
+  const top = res.top || (res.ids && res.ids.length ? byId(res.ids[0]) : null);
+  const q1 = q0;
+  let terms = [], glType = null;
+  if (res.kind === "glossary") { const gl = searchGlossary(idx, q1); if (gl.length) { glType = gl[0].g.m || null; terms = gl.slice(1, 3).filter((x) => x.s >= 3).map((x) => x.g).filter((g) => g[lg] && g[lg][0]).map((g) => ({ tr: g.tr, en: g.en })); } }
+  res.suggestions = sugg(idx, lg, { last, kind: res.kind, top: res.kind === "detail" ? null : top, types: q1.types, cats: q1.cats, terms, glType });
+  delete res.top;
+  return res;
 }
 
 function newsBlock(nw, t) {

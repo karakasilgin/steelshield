@@ -63,6 +63,10 @@ await insert("measures", measures, "id");
 await insert("company_rates", crates);
 await insert("timeline", tl);
 await insert("wto_cases", wto);
+// Remove rows from publishers that are not on the allow-list (older runs collected them).
+{ const { TRUSTED_GROUPS } = await import("./lib/sources.mjs");
+  const names = [...new Set(Object.values(TRUSTED_GROUPS).flat())].map(n => '"' + n.replace(/"/g, "") + '"').join(",");
+  await call(`news?publisher=not.in.(${encodeURIComponent(names)})`, { method: "DELETE" }); }
 await insert("news", news, "url");
 
 const metaRows = [["countries", W.SS_COUNTRIES || {}], ["eu_members", W.SS_EU || []], ["wto_meta", W.SS_WTO_META || {}], ["wto_categories", W.SS_WTO_CAT || {}]]

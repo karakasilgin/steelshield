@@ -97,7 +97,7 @@ export async function handler(req, env = {}, deps = {}) {
     try {
       const idx = await localIndex(f, SB, H, now);
       const r = answer(idx, messages, typeof body.lang === "string" ? body.lang.slice(0, 5) : "");
-      return J({ reply: r.reply.slice(0, 6000), engine: "local", kind: r.kind });
+      return J({ reply: r.reply.slice(0, 6000), engine: "local", kind: r.kind, suggestions: (r.suggestions || []).slice(0, 4).map((x) => String(x).slice(0, 90)) });
     } catch (e) { console.log("local engine", String(e).slice(0, 160)); return J({ error: "unavailable" }, 503); }
   }
 

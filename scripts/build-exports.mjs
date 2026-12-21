@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import XLSX from "xlsx";
+import { keepItem } from "./lib/sources.mjs";
 
 const read = (p) => fs.readFileSync(p, "utf8");
 const sha = (o) => crypto.createHash("sha256").update(JSON.stringify(o)).digest("hex");
@@ -73,10 +74,10 @@ function write(name, key, sheets, payload) {
 /* ---------- news (history kept) ---------- */
 {
   const AP = "exports/news-archive.json";
-  const arch = fs.existsSync(AP) ? JSON.parse(read(AP)) : [];
+  const arch = (fs.existsSync(AP) ? JSON.parse(read(AP)) : []).filter(keepItem);
   const cur = fs.existsSync("news.json") ? JSON.parse(read("news.json")).items || [] : [];
   const seen = new Set(arch.map((x) => x.u)), now = new Date().toISOString();
-  for (const x of cur) if (!seen.has(x.u)) { arch.push({ t: x.t, u: x.u, s: x.s, d: x.d, c: x.c, l: x.l, a: now }); seen.add(x.u); }
+  for (const x of cur) if (keepItem(x) && !seen.has(x.u)) { arch.push({ t: x.t, u: x.u, s: x.s, d: x.d, c: x.c, l: x.l, a: now }); seen.add(x.u); }
   arch.sort((a, b) => (a.d === b.d ? (a.u < b.u ? -1 : 1) : b.d > a.d ? 1 : -1));
   const kept = arch.slice(0, 20000);
   const CATN = { trade: "Trade defense", prices: "Prices", cbam: "CBAM", industry: "Industry" };
