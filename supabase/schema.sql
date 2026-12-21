@@ -66,3 +66,7 @@ create policy profiles_update_own on public.profiles for update to authenticated
 create table if not exists public.signup_usage (id bigint generated always as identity primary key, ip_hash text not null, created timestamptz not null default now());
 alter table public.signup_usage enable row level security;
 -- auth.users insert trigger (handle_new_user) profil satirini otomatik olusturur; ayrintisi migration "profiles_and_signup_usage".
+
+-- Wall-E ogrenme: ogretilen cevaplar (inceleme kapisi: status=pending -> approved) ve cevapsiz soru kaydi.
+-- Uygulanan migration: walle_learning. Onay yalnizca proje sahibi tarafindan SQL ile yapilir:
+--   update public.walle_taught set status='approved', reviewed_at=now() where id=<id>;
