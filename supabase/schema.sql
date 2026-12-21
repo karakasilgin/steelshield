@@ -70,3 +70,4 @@ alter table public.signup_usage enable row level security;
 -- Wall-E ogrenme: ogretilen cevaplar (inceleme kapisi: status=pending -> approved) ve cevapsiz soru kaydi.
 -- Uygulanan migration: walle_learning. Onay yalnizca proje sahibi tarafindan SQL ile yapilir:
 --   update public.walle_taught set status='approved', reviewed_at=now() where id=<id>;
+-- Duzeltme: source_url kisiti {4,250} (Postgres regex tekrar siniri 255). Baslangic icerigi: uretim yollari ve HS fasil bilgileri, kaynakli, status=approved.

@@ -988,12 +988,12 @@ $("#wIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.sty
 /* ---------- Wall-E learning: taught answers (reviewed before use) and a log of unanswered questions ---------- */
 const WT_LABEL=()=>wTr()?"Bunu Wall-E'ye öğret":"Teach Wall-E this";
 const WT_STOP=new Set("the and for are was what which how does with from that this about nedir neler nasıl için olan bir ile ama veya gibi daha çok mı mi mu mü ne bu şu bana bilgi ver anlat acaba var mı der die das und ist ein eine wie was für auf von mit".split(" "));
-const wtTok=q=>[...new Set(String(q).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])].filter(t=>t.length>2&&!WT_STOP.has(t));
+const wtTok=q=>[...new Set((String(q).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>(t.length>2||/^\d+$/.test(t))&&!WT_STOP.has(t)).map(t=>/^\d+$/.test(t)?t:t.slice(0,4)))];
 let WT=null;
 async function wtLoad(){if(WT)return WT;try{const r=await sbGet("walle_taught?select=id,question,answer,source_url,lang&status=eq.approved&order=id.desc&limit=300");WT=(r||[]).map(x=>({...x,tk:wtTok(x.question)}))}catch(e){WT=[]}return WT}
 async function wTaughtMatch(q){const list=await wtLoad();if(!list.length)return null;const a=wtTok(q);if(a.length<2)return null;let best=null,bs=0;
   for(const x of list){const b=x.tk;if(b.length<2)continue;const sh=a.filter(t=>b.includes(t)).length;if(sh<2)continue;const d=2*sh/(a.length+b.length);if(d>bs){bs=d;best=x}}
-  if(!best||bs<.6)return null;
+  if(!best||bs<.5)return null;
   return best.answer+(best.source_url?`\n\n[${wTr()?"Kaynak":"Source"}](${best.source_url})`:"")+`\n\n_${wTr()?"Bu cevap bir kullanıcı tarafından öğretildi ve incelendikten sonra eklendi; resmî kaynakla karşılaştırın.":"This answer was taught by a user and added after review; compare it with the official source."}_`}
 function wLogMiss(q,kind){if(!AUTH.get())return;authFetch("walle_unanswered",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({question:String(q).slice(0,300),lang:LG,kind})}).catch(()=>{})}
 function wtOpen(q){const f=$("#wTeach");f.hidden=false;$("#wtQ").value=(q||"").slice(0,300);$("#wtA").value="";$("#wtU").value="";$("#wtMsg").textContent="";const tr=wTr();$("#wtH").textContent=tr?"Wall-E'ye öğret":"Teach Wall-E";$("#wtS").textContent=tr?"Cevabınız Wall-E kullanmadan önce incelenir. Varsa kaynak bağlantısı ekleyin.":"Your answer is reviewed before Wall-E uses it. Add a source link if you have one.";$("#wtQ").placeholder=tr?"Soru":"Question";$("#wtA").placeholder=tr?"Cevap":"Answer";$("#wtU").placeholder=tr?"Kaynak bağlantısı (https://…, isteğe bağlı)":"Source link (https://…, optional)";$("#wtSend").textContent=tr?"İncelemeye gönder":"Submit for review";$("#wtCancel").textContent=tr?"Vazgeç":"Cancel";(q?$("#wtA"):$("#wtQ")).focus()}
@@ -1002,7 +1002,7 @@ $("#wtCancel").addEventListener("click",()=>{$("#wTeach").hidden=true});
 $("#wTeach").addEventListener("submit",async e=>{e.preventDefault();const tr=wTr(),m=$("#wtMsg"),q=$("#wtQ").value.trim(),a=$("#wtA").value.trim(),u=$("#wtU").value.trim();
   if(!AUTH.get()){m.textContent=tr?"Öğretmek için giriş yapın.":"Sign in to teach Wall-E.";return}
   if(q.length<5||a.length<10){m.textContent=tr?"Soru en az 5, cevap en az 10 karakter olmalı.":"The question needs 5+ and the answer 10+ characters.";return}
-  if(u&&!/^https:\/\/[^\s]{4,500}$/.test(u)){m.textContent=tr?"Kaynak bağlantısı https:// ile başlamalı.":"The source link must start with https://";return}
+  if(u&&!/^https:\/\/[^\s]{4,250}$/.test(u)){m.textContent=tr?"Kaynak bağlantısı https:// ile başlamalı.":"The source link must start with https://";return}
   $("#wtSend").disabled=true;try{await authFetch("walle_taught",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({question:q,answer:a,source_url:u||null,lang:LG})});m.textContent=tr?"Teşekkürler. İncelendikten sonra Wall-E bunu kullanacak.":"Thank you. Wall-E will use it once it has been reviewed.";setTimeout(()=>{$("#wTeach").hidden=true},1600)}catch(x){m.textContent=/rate/.test(String(x))?(tr?"Saatlik sınıra ulaştınız.":"You reached the hourly limit."):(tr?"Gönderilemedi, tekrar deneyin.":"Could not send, please try again.")}$("#wtSend").disabled=false});
 $("#wChips").addEventListener("click",e=>{const b=e.target.closest(".wchip");if(!b)return;if(b.textContent===WT_LABEL()){const last=[...W.msgs].reverse().find(m=>m.role==="user");return wtOpen(last?last.content:"")}wSend(b.textContent)});
 $("#wLog").addEventListener("click",e=>{if(e.target.closest(".cite"))wOpen(false)});
