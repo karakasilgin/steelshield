@@ -272,7 +272,6 @@ const CAT_L = { HRC: ["sıcak haddelenmiş rulo (HRC)", "hot-rolled coil (HRC)"]
 const STARTERS = { tr: ["Çin'den HRC ithalatına anti-damping var mı?", "Section 232 nedir?", "BF-BOF ile EAF farkı nedir?", "Son çelik haberleri"], en: ["Is there anti-dumping on HRC from China?", "What is Section 232?", "BF-BOF vs EAF: what's the difference?", "Latest steel news"] };
 const TERM_Q = { ANTI_DUMPING: ["Damping marjı nedir?", "What is a dumping margin?"], CVD: ["Telafi edici vergi nedir?", "What is a countervailing duty?"], SAFEGUARD: ["Korunma önlemi ne kadar sürer?", "How long does a safeguard last?"], SECTION_232: ["Section 232 nedir?", "What is Section 232?"], CBAM: ["CBAM nedir?", "What is CBAM?"], EXPORT_RESTRICTION: ["İhracat kısıtı nedir?", "What is an export restriction?"] };
 const OTHER_T = { ANTI_DUMPING: ["SAFEGUARD", "CVD"], CVD: ["ANTI_DUMPING", "SAFEGUARD"], SAFEGUARD: ["ANTI_DUMPING", "SECTION_232"], SECTION_232: ["ANTI_DUMPING", "SAFEGUARD"], CBAM: ["SAFEGUARD", "ANTI_DUMPING"], EXPORT_RESTRICTION: ["ANTI_DUMPING"] };
-const GL_Q = { antidumping: ["Anti-damping nedir?", "What is anti-dumping?"] };
 function sugg(idx, lg, o) {
   const li = lg === "tr" ? 0 : 1, out = [], lq = norm(o.last || ""), add = (x) => { x = clip(x, 80); if (x && !out.includes(x) && norm(x) !== lq) out.push(x); };
   const tl = (k) => (TYPE_L[k] || [k, k])[li];
