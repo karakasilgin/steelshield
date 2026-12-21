@@ -60,7 +60,7 @@ export function parseRss(xml, feed) {
 }
 const key = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 60);
 
-async function main() {
+async function mainSteel() {
   let prev = { items: [] };
   try { prev = JSON.parse(await readFile("news.json", "utf8")); } catch {}
   const got = []; let ok = 0;
@@ -88,4 +88,44 @@ async function main() {
   await writeFile("news.json", JSON.stringify(out) + "\n");
   console.log("wrote", out.items.length, "items");
 }
+
+export const FEEDS_TX = [
+  { id: "gn-tx-trade-tr", l: "tr", url: gn("tekstil (damping OR ithalat OR gümrük OR ihracat OR önlem OR vergi) iplik OR kumaş OR hazır giyim", "tr") },
+  { id: "gn-tx-ind-tr", l: "tr", url: gn("hazır giyim OR tekstil sektörü OR konfeksiyon OR pamuk fiyatları OR iplik fiyatları", "tr") },
+  { id: "gn-tx-trade-en", l: "en", url: gn('Turkey (textile OR apparel OR yarn OR fabric) (anti-dumping OR tariff OR exports OR imports OR duty)', "en") },
+  { id: "gn-tx-ind-en", l: "en", url: gn('"Turkish textile" OR "Turkish apparel" OR "Türkiye textile" OR "Turkish garment"', "en") },
+  { id: "gn-tx-de", l: "de", url: gn("Türkei Textil OR Bekleidung OR Garn OR Stoffe (Zoll OR Antidumping OR Export)", "de") },
+];
+export const RELEVANT_TX = /tekstil|hazır giyim|konfeksiyon|iplik|kumaş|pamuk|elyaf|polyester|dokuma|örme|textile|apparel|garment|clothing|yarn|fabric|cotton|fibre|fiber|knitwear|woven|spinning|Textil|Bekleidung|Garn|Stoff/i;
+export function classifyTx(t) {
+  if (/anti-?dumping|damping|tariff|duty|duties|quota|safeguard|gümrük|tarife|vergi|ithalat önlem|önlem|Zoll|Antidumping|sanction|cbam|carbon border|karbon/i.test(t)) return "trade";
+  if (/price|prices|fiyat|cotton prices|pamuk|ihracat|export|exports|ihracatı|Export|demand|talep|sipariş|order/i.test(t)) return "market";
+  return "industry";
+}
+async function mainTx() {
+  let prev = { items: [] };
+  try { prev = JSON.parse(await readFile("news-textile.json", "utf8")); } catch {}
+  const got = []; let ok = 0;
+  for (const f of FEEDS_TX) {
+    try {
+      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (SteelShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const items = parseRss(await r.text(), f); got.push(...items); ok++; console.log(f.id, items.length);
+    } catch (e) { console.log("FAIL", f.id, String(e)); }
+  }
+  if (!ok) { console.log("all textile feeds failed; keeping previous news-textile.json"); return; }
+  const cutoff = Date.now() - 14 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [], perPub = {};
+  for (const it of [...got, ...(prev.items || [])].sort((a, b) => new Date(b.d) - new Date(a.d))) {
+    const t = Date.parse(it.d);
+    if (t < cutoff || t > now || !RELEVANT_TX.test(it.t) || !keepItem(it)) continue;
+    const k = key(it.t); if (seen.has(k)) continue;
+    if ((perPub[it.s] = (perPub[it.s] || 0) + 1) > 12) continue;
+    seen.add(k); items.push({ ...it, c: classifyTx(it.t) });
+  }
+  const out = { updated: new Date().toISOString(), feeds: ok + "/" + FEEDS_TX.length, items: items.slice(0, 120) };
+  if (JSON.stringify(out.items) === JSON.stringify(prev.items || [])) { console.log("textile: no change"); return; }
+  await writeFile("news-textile.json", JSON.stringify(out) + "\n");
+  console.log("wrote", out.items.length, "textile items");
+}
+async function main() { await mainSteel(); await mainTx(); }
 if (import.meta.url === `file://${process.argv[1]}`) main();
