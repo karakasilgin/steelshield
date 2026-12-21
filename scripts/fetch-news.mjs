@@ -3,6 +3,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { keepItem } from "./lib/sources.mjs";
 
+const LOC = { tr: "hl=tr&gl=TR&ceid=TR:tr", de: "hl=de&gl=DE&ceid=DE:de", pl: "hl=pl&gl=PL&ceid=PL:pl", ru: "hl=ru&gl=RU&ceid=RU:ru", ja: "hl=ja&gl=JP&ceid=JP:ja", zh: "hl=zh-CN&gl=CN&ceid=CN:zh-Hans" };
+
+function gn(q, lang) {
+  const loc = LOC[lang] || "hl=en-US&gl=US&ceid=US:en";
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:7d")}&${loc}`;
+}
+
 export const FEEDS = [
   { id: "gn-trade-en", l: "en", url: gn('steel (anti-dumping OR antidumping OR countervailing OR safeguard OR "Section 232" OR tariff OR quota)', "en") },
   { id: "gn-price-en", l: "en", url: gn('steel (price OR prices OR HRC OR rebar OR scrap OR "iron ore")', "en") },
@@ -27,11 +34,6 @@ export const FEEDS = [
   { id: "gn-ind-zh", l: "zh", url: gn("钢铁 OR 粗钢产量 OR 钢材价格 OR 螺纹钢 OR 铁矿石 OR 废钢", "zh") },
   { id: "worldsteel", l: "en", url: "https://worldsteel.org/feed/", direct: "worldsteel" },
 ];
-const LOC = { tr: "hl=tr&gl=TR&ceid=TR:tr", de: "hl=de&gl=DE&ceid=DE:de", pl: "hl=pl&gl=PL&ceid=PL:pl", ru: "hl=ru&gl=RU&ceid=RU:ru", ja: "hl=ja&gl=JP&ceid=JP:ja", zh: "hl=zh-CN&gl=CN&ceid=CN:zh-Hans" };
-function gn(q, lang) {
-  const loc = LOC[lang] || "hl=en-US&gl=US&ceid=US:en";
-  return `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:7d")}&${loc}`;
-}
 
 const RELEVANT = /steel|iron ore|\bhrc\b|rebar|scrap|cbam|carbon border|aluminium and steel|çelik|demir|hurda|cevher|inşaat demiri|nucor|arcelor|tata steel|posco|thyssen|baowu|cleveland-cliffs|erdemir|kardemir|habaş|çolakoğlu|stahl|roheisen|eisenerz|walzstahl|stali\b|stal\b|stalow|hutnic|złom|rudy żelaza|сталь|стали\b|стальн|металлург|чугун|металлопрокат|железн[а-я]* руд|металлолом|鉄鋼|製鉄|鋼材|粗鋼|高炉|電炉|钢铁|钢材|粗钢|螺纹钢|热轧|铁矿|废钢/i;
 export function classify(t) {
