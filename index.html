@@ -215,6 +215,9 @@ summary{min-height:44px;align-items:center}
   <button class="nav" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/></svg><span class="t">News</span></button>
   <button class="nav" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="t">Command Center</span></button>
   <button class="nav" data-v="explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16"/></svg><span class="t">Measures Explorer</span></button>
+  <button class="nav" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="t">Calendar</span></button>
+  <button class="nav" data-v="countries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="t">Country Profiles</span></button>
+  <button class="nav" data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span class="t">Reports</span></button>
   <button class="nav" data-v="simulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 11h1M14 11h1M9 15h1M14 15h1"/></svg><span class="t">Landed Cost Simulator</span></button>
   <button class="nav" data-v="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><span class="t">Alerts & Watchlist</span></button>
   <button class="nav" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="15" r="3"/></svg><span class="t">Pipeline & Health</span></button>
@@ -246,6 +249,9 @@ summary{min-height:44px;align-items:center}
     <button class="qlink" data-v="explorer"><b>Measures Explorer</b><small>Search, filter, export</small></button>
     <button class="qlink" data-v="simulator"><b>Landed Cost Simulator</b><small>Duty and CBAM cost</small></button>
     <button class="qlink" data-v="alerts"><b>Alerts & Watchlist</b><small>Your rules and alerts</small></button>
+    <button class="qlink" data-v="calendar"><b>Calendar</b><small>Dates, expiries, reviews</small></button>
+    <button class="qlink" data-v="countries"><b>Country Profiles</b><small>Measures by country</small></button>
+    <button class="qlink" data-v="reports"><b>Reports</b><small>Weekly brief and publications</small></button>
     <button class="qlink" data-v="news"><b>News</b><small>Latest headlines</small></button>
     <button class="qlink" data-v="pipeline"><b>Pipeline & Health</b><small>Data status</small></button>
     <button class="qlink" data-act="walle"><b>Wall-E</b><small>Ask the assistant</small></button>
@@ -275,6 +281,22 @@ summary{min-height:44px;align-items:center}
   </div>
 </section>
 
+<section class="view" id="v-calendar">
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Calendar</h2><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="calIcs" type="button">Add to calendar (.ics)</button></span></div>
+<p class="note" style="margin:6px 0 12px">Dates come from the case records: entry into force, expiry and timeline events. A date that is not verified in a record does not appear here.</p>
+<div class="nctl"><div class="seg" id="calWhen"><button data-w="up" class="on">Upcoming</button><button data-w="past">Recent</button><button data-w="all">All</button></div><select id="calType" aria-label="Measure type"></select></div>
+<div class="card" id="calBody"></div>
+</section>
+<section class="view" id="v-countries">
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Country Profiles</h2><select id="cpSel" aria-label="Select a country"></select></div>
+<div id="cpBody"></div>
+</section>
+<section class="view" id="v-reports">
+<div class="hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Reports</h2><span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="repSel" aria-label="Weekly brief"></select><a class="btn" href="exports/steelshield-weekly-brief.pdf" target="_blank" rel="noopener">Download PDF</a></span></div>
+<p class="note" id="repNote" style="margin:6px 0 12px"></p>
+<div class="card" id="repBrief"></div>
+<div class="g2"><div class="card" id="repLatest"></div><div class="card" id="repPub"></div></div>
+</section>
 <section class="view" id="v-simulator">
   <div class="g2">
     <div class="card"><div class="hd"><h2>Tariff & landed cost simulator</h2><small>Rates pulled from the measures database</small></div>
@@ -411,12 +433,12 @@ const euOf=c=>EUM.includes(c)?"EU":c;
 /* ---------- state + URL sync ---------- */
 const S={view:"home",F:{imp:[],tgt:[],cat:[],type:[],st:[],hs:"",q:"",from:"",to:""},sort:["upd",-1],sel:new Set(),cols:store.get("cols",{cn:1,imp:1,tgt:1,cat:1,hs:1,type:1,rate:1,st:1,eff:1,upd:0,ag:0}),mapMode:"imp",feedType:""};
 function readURL(){try{const p=new URLSearchParams(location.search);if(p.get("view"))S.view=p.get("view");for(const k of["imp","tgt","cat","type","st"])if(p.get(k))S.F[k]=p.get(k).split(",");for(const k of["hs","q","from","to"])if(p.get(k))S.F[k]=p.get(k)}catch(e){}
-  const h=location.hash.slice(1);if(["home","news","overview","explorer","simulator","alerts","pipeline"].includes(h))S.view=h}
+  const h=location.hash.slice(1);if(["home","news","overview","explorer","simulator","alerts","pipeline","calendar","countries","reports"].includes(h))S.view=h}
 function writeURL(){try{const p=new URLSearchParams();p.set("view",S.view);for(const k of["imp","tgt","cat","type","st"])if(S.F[k].length)p.set(k,S.F[k].join(","));for(const k of["hs","q","from","to"])if(S.F[k])p.set(k,S.F[k]);history.replaceState(null,"","?"+p.toString()+"#"+S.view)}catch(e){}}
 
 /* ---------- navigation ---------- */
 function go(v){S.view=v;$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));$$(".nav[data-v],.tabbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);writeURL();render()}
-function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe,news:()=>{try{rNews()}catch(e){}}})[S.view]()}
+function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe,news:()=>{try{rNews()}catch(e){}},calendar:rCalendar,countries:rCountries,reports:rReports})[S.view]()}
 
 
 /* ---------- landing ---------- */
@@ -631,7 +653,7 @@ function countryDrawer(c){const isEU=c==="EU";
   const li=a=>a.length?`<table><tbody>${a.map(m=>`<tr data-id="${m.id}"><td><span class="ty ${m.type}">${TYPES[m.type]}</span></td><td>${esc(m.pn)}<div class="note">${m.imp===c?"→ "+esc(tgtTxt(m)):"← "+esc(cname(m.imp))}</div></td><td class="r m">${esc(m.dmax!=null?pct(m.dmax):"—")}</td></tr>`).join("")}</tbody></table>`:'<p class="note">None tracked.</p>';
   openDrawer(`<div class="hd"><h2 style="font-size:19px">${esc(cname(c))}</h2><button class="btn" data-close>Close</button></div>
    <div class="meta"><span>${by.length} imposed</span><span>${ag.length} targeting</span><span>${erga.length} erga-omnes exposure</span></div>
-   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fimp="${c}">Explore imposed</button><button class="btn" data-ftgt="${c}">Explore targeting</button></div>
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-cp="${c}">Full profile</button><button class="btn" data-fimp="${c}">Explore imposed</button><button class="btn" data-ftgt="${c}">Explore targeting</button></div>
    <h3>Measures imposed by ${esc(cname(c))}</h3>${li(by)}<h3>Measures targeting ${esc(cname(c))}</h3>${li(ag)}<h3>Erga-omnes measures that also apply</h3>${li(erga)}`)}
 
 /* ---------- explorer ---------- */
@@ -800,6 +822,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const tile=t.closest(".tile");if(tile)return countryDrawer(tile.dataset.c);
   const fp=t.closest("[data-ft]");if(fp){S.feedType=fp.dataset.ft;return rFeed()}
   const mm=t.closest("#mapMode button");if(mm){S.mapMode=mm.dataset.m;return rMap()}
+  const cpb=t.closest("[data-cp]");if(cpb){closeDrawer();S.cp=cpb.dataset.cp;return go("countries")}
   if(t.closest("[data-fimp]")){closeDrawer();return setFilter({imp:[t.closest("[data-fimp]").dataset.fimp]})}
   if(t.closest("[data-ftgt]")){closeDrawer();const c=t.closest("[data-ftgt]").dataset.ftgt;return setFilter({tgt:[c]})}
   const hs=t.closest("[data-hs]");if(hs){closeDrawer();return setFilter({hs:hs.dataset.hs})}
@@ -966,6 +989,70 @@ try{history.scrollRestoration="manual"}catch(e){}
 let _us=false;["wheel","touchstart","keydown","mousedown"].forEach(e=>addEventListener(e,()=>{_us=true},{once:true,passive:true}));
 const _top=()=>{if(!_us&&scrollY>0)scrollTo(0,0)};addEventListener("load",()=>{_top();[150,400,900,1800].forEach(t=>setTimeout(_top,t))});
 loadNews().then(_top);sbHealth();accLoad();sbMeta().then(()=>Promise.all([sbMeasures().then(m=>{if(m){D.length=0;D.push(...m)}}),sbWto().then(r=>{if(r)WROWS=r})])).then(()=>{try{badge();render()}catch(e){}});setInterval(()=>{rTicker();rNews();healthPill()},60000);
+
+/* ---------- calendar / country profiles / reports ---------- */
+const TODAY=()=>new Date().toISOString().slice(0,10);
+const evKind={eff:"In force",exp:"Expires",tl:"Event"};
+function calEvents(){const out=[];for(const m of D){const tl=(m.tl||[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}/.test(e[0]));const td=new Set(tl.map(e=>e[0].slice(0,10)));
+  for(const e of tl)out.push({d:e[0].slice(0,10),k:"tl",m,t:e[1]});
+  if(m.eff&&!td.has(m.eff))out.push({d:m.eff,k:"eff",m,t:""});
+  if(m.exp&&!td.has(m.exp))out.push({d:m.exp,k:"exp",m,t:""});}
+  return out}
+function calList(){const w=S.calW||"up",ty=S.calT||"",t=TODAY(),lim=new Date(Date.now()-180*864e5).toISOString().slice(0,10);
+  let ev=calEvents().filter(x=>!ty||x.m.type===ty);
+  if(w==="up")ev=ev.filter(x=>x.d>=t).sort((a,b)=>a.d>b.d?1:a.d<b.d?-1:a.m.id-b.m.id);
+  else if(w==="past")ev=ev.filter(x=>x.d<t&&x.d>=lim).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.m.id-b.m.id);
+  else ev=ev.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.m.id-b.m.id);return ev}
+function evRow(x){const m=x.m;return`<button class="brow" data-id="${m.id}" style="grid-template-columns:92px minmax(0,1fr) auto;text-align:left"><span class="m">${esc(x.d)}</span><span><span class="ty ${m.type}">${esc(TYPES[m.type]||m.type)}</span> <b>${esc(cname(m.imp))}</b> → ${esc(tgtTxt(m))}<span class="note" style="display:block">${esc(x.k==="tl"?x.t:evKind[x.k]+" · "+m.pn)}</span></span><span class="note">#${m.id}</span></button>`}
+function rCalendar(){const sel=$("#calType");if(!sel.dataset.i){sel.innerHTML='<option value="">All types</option>'+Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");sel.dataset.i=1}
+  $$("#calWhen button").forEach(b=>b.classList.toggle("on",b.dataset.w===(S.calW||"up")));sel.value=S.calT||"";
+  const ev=calList();let last="";const h=ev.slice(0,200).map(x=>{const mo=x.d.slice(0,7),hd=mo!==last?(last=mo,`<h3 style="margin:18px 0 6px;font-size:13px;color:var(--mute)">${esc(new Date(mo+"-01T00:00:00Z").toLocaleDateString(LG,{month:"long",year:"numeric",timeZone:"UTC"}))}</h3>`):"";return hd+evRow(x)}).join("");
+  $("#calBody").innerHTML=ev.length?h+(ev.length>200?`<p class="note">Showing the first 200 of ${ev.length} dates.</p>`:""):'<p class="empty">No dated events for this selection.</p>'}
+function calIcs(){const t=TODAY(),ev=calEvents().filter(x=>x.d>=t&&(!S.calT||x.m.type===S.calT)).sort((a,b)=>a.d>b.d?1:-1).slice(0,300);
+  const f=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g," ").slice(0,250),dt=d=>d.replace(/-/g,"").slice(0,8);
+  const nx=d=>{const x=new Date(Date.parse(d.slice(0,10)+"T00:00:00Z")+864e5);return x.toISOString().slice(0,10).replace(/-/g,"")};
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SteelShield//EN","CALSCALE:GREGORIAN"];
+  for(const x of ev){L.push("BEGIN:VEVENT","UID:ss-"+x.m.id+"-"+x.k+"-"+dt(x.d)+"@steelshield","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+dt(x.d),"DTEND;VALUE=DATE:"+nx(x.d),"SUMMARY:"+f("SteelShield: "+(x.k==="exp"?"Expires · ":x.k==="eff"?"In force · ":"")+cname(x.m.imp)+" · "+(TYPES[x.m.type]||x.m.type)+" · "+x.m.pn),"DESCRIPTION:"+f((x.t||x.m.cn)+" · Verify against the official notice."),x.m.url&&/^https:\/\//.test(x.m.url)?"URL:"+x.m.url:"","END:VEVENT")}
+  L.push("END:VCALENDAR");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.filter(Boolean).join("\r\n")],{type:"text/calendar"}));a.download="steelshield-calendar.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const WTOA={US:["united states"],EU:["european"],TR:["turk","türk"],KR:["korea"],GB:["united kingdom"],TW:["taipei","taiwan"],VN:["viet"],RU:["russia"],CN:["china"],AE:["emirates"],SA:["saudi"],ZA:["south africa"],IR:["iran"]};
+const wtoHas=(n,c)=>{const l=String(n||"").toLowerCase();return(WTOA[c]||[String(cname(c)).toLowerCase().split(" ")[0]]).some(a=>l.includes(a))};
+function rCountries(){const sel=$("#cpSel");if(!sel.dataset.i){const set=new Set();D.forEach(m=>{set.add(m.imp);m.tgt.forEach(t=>t!=="ALL"&&set.add(t))});
+  sel.innerHTML=[...set].filter(c=>C[c]).sort((a,b)=>cname(a).localeCompare(cname(b))).map(c=>`<option value="${c}">${esc(cname(c))}</option>`).join("");sel.dataset.i=1;if(!S.cp)S.cp=set.has("TR")?"TR":sel.options[0].value}
+  const c=S.cp;sel.value=c;const isEU=c==="EU";
+  const by=D.filter(m=>m.imp===c),ag=D.filter(m=>m.imp!==c&&(m.tgt.includes(c)||(isEU&&m.tgt.some(t=>EUM.includes(t))))),erga=D.filter(m=>m.imp!==c&&m.tgt.includes("ALL")&&!(m.excl||[]).includes(c)&&m.st!=="EXPIRED");
+  const act=a=>a.filter(m=>m.st!=="EXPIRED").length;
+  const cnt=a=>{const o={};a.filter(m=>m.st!=="EXPIRED").forEach(m=>o[m.type]=(o[m.type]||0)+1);return o};
+  const chips=o=>Object.keys(o).length?Object.entries(o).map(([k,v])=>`<span class="ty ${k}">${esc(TYPES[k]||k)} ${v}</span>`).join(" "):'<span class="note">None active</span>';
+  const li=a=>a.length?a.slice().sort((x,y)=>String(y.upd).localeCompare(String(x.upd))).map(m=>`<button class="brow" data-id="${m.id}" style="grid-template-columns:minmax(0,1fr) auto;text-align:left"><span><span class="ty ${m.type}">${esc(TYPES[m.type]||m.type)}</span> ${esc(m.pn)}<span class="note" style="display:block">${m.imp===c?"→ "+esc(tgtTxt(m)):"← "+esc(cname(m.imp))} · ${esc(STAT[m.st]||m.st)}</span></span><span class="m">${esc(m.dmax!=null?pct(m.dmax):"—")}</span></button>`).join(""):'<p class="note">None tracked.</p>';
+  const ev=[...by,...ag].flatMap(m=>(m.tl||[]).map(e=>({d:e[0],t:e[1],m}))).sort((a,b)=>a.d<b.d?1:-1).slice(0,8);
+  let wto="";try{const r=wtoRows();const rep=r.filter(x=>wtoHas(x.r,c)),exp=r.filter(x=>wtoHas(x.e,c));wto=`<div class="card"><div class="hd"><h2>WTO measures in force (steel)</h2><small>${esc((window.SS_WTO_META||{}).source||"WTO")} · as of ${esc((window.SS_WTO_META||{}).asOf||"—")}</small></div><div class="meta"><span>${rep.length} imposed by ${esc(cname(c))}</span><span>${exp.length} on exports from ${esc(cname(c))}</span></div></div>`}catch(e){}
+  const nm=String(cname(c)).toLowerCase(),ns=(NEWS.items||[]).filter(x=>x.t.toLowerCase().includes(nm)||(c==="TR"&&/türk|turk/i.test(x.t))).slice(0,8);
+  $("#cpBody").innerHTML=`<div class="kpis" style="margin-top:12px"><div class="card"><div class="note">Measures imposed</div><div class="big">${by.length}</div><div class="note">${act(by)} active</div></div><div class="card"><div class="note">Measures targeting ${esc(cname(c))}</div><div class="big">${ag.length}</div><div class="note">${act(ag)} active</div></div><div class="card"><div class="note">Erga-omnes exposure</div><div class="big">${erga.length}</div><div class="note">apply to all origins</div></div></div>
+   <div class="g2" style="margin-top:16px"><div class="card"><div class="hd"><h2>Imposed by ${esc(cname(c))}</h2></div><p style="margin:0 0 8px">${chips(cnt(by))}</p>${li(by)}</div><div class="card"><div class="hd"><h2>Targeting ${esc(cname(c))}</h2></div><p style="margin:0 0 8px">${chips(cnt(ag))}</p>${li(ag)}</div></div>
+   ${erga.length?`<div class="card" style="margin-top:16px"><div class="hd"><h2>Erga-omnes measures that also apply</h2></div>${li(erga)}</div>`:""}
+   <div class="g2" style="margin-top:16px"><div class="card"><div class="hd"><h2>Latest case events</h2></div>${ev.length?ev.map(x=>`<button class="brow" data-id="${x.m.id}" style="grid-template-columns:92px minmax(0,1fr);text-align:left"><span class="m">${esc(x.d)}</span><span>${esc(x.t)}<span class="note" style="display:block">${esc(cname(x.m.imp))} · #${x.m.id}</span></span></button>`).join(""):'<p class="note">No dated events.</p>'}</div>
+   <div class="card"><div class="hd"><h2>Latest news</h2><small>headline mentions</small></div>${ns.length?ns.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.t)}</a><div class="note">${esc(x.s)} · ${esc(String(x.d).slice(0,10))}</div></div>`).join(""):'<p class="note">No matching headlines right now.</p>'}</div></div>${wto?`<div style="margin-top:16px">${wto}</div>`:""}
+   <p class="note" style="margin-top:12px"><button class="btn" data-fimp="${c}">Explore imposed</button> <button class="btn" data-ftgt="${c}">Explore targeting</button></p>`}
+let REPORTS={updated:null,briefs:[],publications:[]};
+async function loadReports(){try{const r=await fetch("reports.json?ts="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.briefs))REPORTS=j}}catch(e){}if(S.view==="reports")rReports()}
+const okLink=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""));
+function rReports(){const B=REPORTS.briefs||[],sel=$("#repSel");
+  if(!B.length){$("#repNote").textContent="The weekly brief has not been generated yet. It is built automatically every hour.";$("#repBrief").innerHTML="";sel.innerHTML="";}
+  else{if(!S.rep||!B.some(b=>b.id===S.rep))S.rep=B[0].id;sel.innerHTML=B.map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.from)} – ${esc(b.to)}</option>`).join("");sel.value=S.rep;const b=B.find(x=>x.id===S.rep);
+    $("#repNote").textContent="Generated automatically from SteelShield's own records and headlines of selected publishers. Nothing in it is written by hand or estimated. Last build: "+String(REPORTS.updated||"").slice(0,16).replace("T"," ")+" UTC.";
+    const st=b.stats,row=(x,k)=>`<button class="brow" data-id="${x.id}" style="grid-template-columns:92px minmax(0,1fr) auto;text-align:left"><span class="m">${esc(x.date)}</span><span><span class="ty ${x.type}">${esc(TYPES[x.type]||x.type)}</span> <b>${esc(cname(x.imp))}</b> → ${esc((x.tgt||[]).includes("ALL")?"all origins":(x.tgt||[]).map(cname).join(", "))}<span class="note" style="display:block">${esc(x.text||x.pn)}</span></span><span class="note">#${x.id}</span></button>`;
+    const sec=(t,a,k)=>`<h3 style="margin:20px 0 6px">${t} <span class="note">${a.length}</span></h3>${a.length?a.map(x=>row(x,k)).join(""):'<p class="note">None in this period.</p>'}`;
+    const CATN={trade:"Trade defense",cbam:"CBAM",prices:"Prices",industry:"Industry"};
+    const news=Object.entries(b.news||{}).filter(([k,v])=>v.length).map(([k,v])=>`<h3 style="margin:20px 0 6px">${esc(CATN[k]||k)} <span class="note">${v.length}</span></h3>`+v.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${okLink(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.t)}</a>`:esc(x.t)}<div class="note">${esc(x.s)} · ${esc(x.d)}</div></div>`).join("")).join("");
+    $("#repBrief").innerHTML=`<div class="hd"><h2>Weekly brief ${esc(b.id)}</h2><small>${esc(b.from)} to ${esc(b.to)}</small></div><div class="meta"><span>${st.active} active measures</span><span>${st.events} record changes</span><span>${st.expiring} expiring in 90 days</span><span>${st.starting} starting in 30 days</span><span>${st.headlines} headlines</span></div>
+     ${sec("Record changes",b.events||[])}${sec("Expiring within 90 days",b.expiring||[])}${sec("Starting within 30 days",b.starting||[])}${news?'<h2 style="font-size:16px;margin:24px 0 0">Headlines</h2>'+news:""}`}
+  const lt=calEvents().filter(x=>x.d<=TODAY()&&x.k==="tl").sort((a,b)=>a.d<b.d?1:-1).slice(0,10);
+  $("#repLatest").innerHTML=`<div class="hd"><h2>Latest record changes</h2><small>whole dataset, newest first</small></div>`+(lt.length?lt.map(evRow).join(""):'<p class="note">None.</p>');
+  const P=REPORTS.publications||[];$("#repPub").innerHTML=`<div class="hd"><h2>Publications from international bodies</h2><small>worldsteel, OECD, WTO, EU: headlines and links only</small></div>`+(P.length?P.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${okLink(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.t)}</a>`:esc(x.t)}<div class="note">${esc(x.s)} · ${esc(x.d)}</div></div>`).join(""):'<p class="note">No new publications detected yet. New ones are added automatically when they appear in the monitored feeds.</p>')}
+$("#calWhen").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b){S.calW=b.dataset.w;rCalendar()}});
+$("#calType").addEventListener("change",e=>{S.calT=e.target.value;rCalendar()});$("#calIcs").addEventListener("click",calIcs);
+$("#cpSel").addEventListener("change",e=>{S.cp=e.target.value;rCountries()});$("#repSel").addEventListener("change",e=>{S.rep=e.target.value;rReports()});
+loadReports();
 }
 </script>
 <script>

@@ -22,12 +22,13 @@ jobs:
       - run: node scripts/fetch-news.mjs
       - run: npm install --no-save --no-audit --no-fund xlsx@0.18.5 pdfkit@0.21.0
       - run: node scripts/build-exports.mjs
+      - run: node scripts/build-reports.mjs
       - run: node scripts/build-pdf.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json exports
+          git add news.json reports.json exports
           git diff --cached --quiet || (git commit -m "Update news and exports" && git pull --rebase -q && git push)
       - name: Supabase senkronu
         env:

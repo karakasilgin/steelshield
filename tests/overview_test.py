@@ -14,7 +14,7 @@ try:
     pg.goto("http://localhost:8767/#overview");pg.wait_for_timeout(800)
     pg.click(".nav[data-v=overview]");pg.wait_for_timeout(400)
     chk(pg.locator("#v-overview.on").count()==1,"overview visible")
-    chk(pg.locator("#qlinks .qlink").count()==6,"6 shortcuts")
+    chk(pg.locator("#qlinks .qlink").count()==9,"9 shortcuts")
     chk(pg.locator("#kpis .kpi").count()==4,"kpis")
     chk(pg.locator("#feed .fi").count()<=10,"feed<=10")
     chk(pg.locator("#moreOv").get_attribute("open") is None,"more closed")
