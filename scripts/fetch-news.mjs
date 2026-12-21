@@ -114,14 +114,17 @@ async function mainTx() {
     } catch (e) { console.log("FAIL", f.id, String(e)); }
   }
   if (!ok) { console.log("all textile feeds failed; keeping previous news-textile.json"); return; }
-  const cutoff = Date.now() - 14 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [], perPub = {};
+  const cutoff = Date.now() - 14 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [], perPub = {}, drop = { rel: 0, pub: {} };
   for (const it of [...got, ...(prev.items || [])].sort((a, b) => new Date(b.d) - new Date(a.d))) {
     const t = Date.parse(it.d);
-    if (t < cutoff || t > now || !RELEVANT_TX.test(it.t) || !keepItem(it)) continue;
+    if (t < cutoff || t > now) continue;
+    if (!RELEVANT_TX.test(it.t)) { drop.rel++; continue; }
+    if (!keepItem(it)) { drop.pub[it.s] = (drop.pub[it.s] || 0) + 1; continue; }
     const k = key(it.t); if (seen.has(k)) continue;
     if ((perPub[it.s] = (perPub[it.s] || 0) + 1) > 12) continue;
     seen.add(k); items.push({ ...it, c: classifyTx(it.t) });
   }
+  console.log("textile dropped: not relevant", drop.rel, "| publisher not allow-listed (top):", JSON.stringify(Object.entries(drop.pub).sort((a, b) => b[1] - a[1]).slice(0, 15)));
   const out = { updated: new Date().toISOString(), feeds: ok + "/" + FEEDS_TX.length, items: items.slice(0, 120) };
   if (JSON.stringify(out.items) === JSON.stringify(prev.items || [])) { console.log("textile: no change"); return; }
   await writeFile("news-textile.json", JSON.stringify(out) + "\n");
