@@ -12,6 +12,11 @@ const GROUPS = {
   "Indian business press": ["The Economic Times", "Business Standard", "Livemint", "BusinessLine", "The Hindu BusinessLine", "The Hindu", "The Indian Express", "Hindustan Times", "The Financial Express", "Moneycontrol.com", "CNBC TV18", "NDTV Profit", "Business Today", "The Times of India", "ET Manufacturing"],
   "Turkish national and business press": ["EKOTÜRK", "Ekonomim", "Dünya Gazetesi", "Dünya", "Bloomberg HT", "Bloomberght", "Hürriyet", "Hürriyet Daily News", "Habertürk", "Milliyet", "Sabah", "Daily Sabah", "Cumhuriyet", "Sözcü Gazetesi", "Sözcü", "Türkiye Gazetesi", "Aydınlık", "DHA | Demirören Haber Ajansı", "İhlas Haber Ajansı", "Para Analiz", "Foreks.com", "Bigpara", "Anka Haber", "Ekonomi Gazetesi", "Sanayi Gazetesi", "Patronlar Dünyası", "Dünya Gazetesi", "NTV", "CNN Türk", "TRT Haber"],
   "Other quality regional press": ["The Nation (Pakistan )", "The News International", "ProPakistani", "Mail & Guardian", "Moneyweb", "News24", "Financial Mail", "BusinessToday Malaysia", "Vietnam Economic Times", "Romania Insider", "The Diplomat Bucharest", "Wales Online", "Business News Wales", "Canadian Manufacturing", "Pittsburgh Business Times", "Daily Excelsior"],
+  "German-language business and trade press": ["Handelsblatt", "FAZ.NET", "Frankfurter Allgemeine", "Süddeutsche Zeitung", "WirtschaftsWoche", "manager magazin", "DER SPIEGEL", "DIE WELT", "ZEIT ONLINE", "Börsen-Zeitung", "tagesschau.de", "Deutsche Welle", "DW", "stahl-online.de", "Stahlmarkt", "Industrieanzeiger", "EUWID", "Euractiv Germany", "finanzen.net", "boerse.de", "Reuters Deutschland", "Der Standard", "NZZ", "Neue Zürcher Zeitung", "Die Presse"],
+  "Polish-language business press": ["Rzeczpospolita", "Puls Biznesu", "Business Insider Polska", "Bankier.pl", "Money.pl", "Dziennik Gazeta Prawna", "Gazeta Prawna", "Forsal.pl", "Wnp.pl", "PAP", "Polska Agencja Prasowa", "Polskie Radio", "Gazeta Wyborcza", "Parkiet", "Strefa Biznesu", "Interia Biznes"],
+  "Russian-language business press": ["Коммерсантъ", "Kommersant", "РБК", "RBC", "Интерфакс", "Interfax", "Ведомости", "Vedomosti", "Forbes.ru", "Известия", "Газета.Ru", "Металлоснабжение и сбыт", "Metal Expert"],
+  "Japanese-language business and trade press": ["日本経済新聞", "日経電子版", "Nikkei", "日刊工業新聞", "鉄鋼新聞", "日刊産業新聞", "ロイター", "Bloomberg.co.jp", "朝日新聞", "毎日新聞", "読売新聞", "NHK", "東洋経済オンライン", "ダイヤモンド・オンライン", "Japan Metal Daily", "共同通信", "時事通信"],
+  "Chinese-language business and trade press": ["新华网", "Xinhua", "人民网", "中国新闻网", "财新网", "第一财经", "我的钢铁网", "Mysteel", "中国冶金报", "界面新闻", "21世纪经济报道", "证券时报", "上海证券报", "中国证券报", "澎湃新闻", "新浪财经", "东方财富网", "财联社", "每日经济新闻", "经济参考报", "中国经济网"],
 };
 
 export const TRUSTED_GROUPS = GROUPS;
@@ -19,12 +24,14 @@ export const normPub = (s) => String(s || "").toLowerCase().replace(/^https?:\/\
 export const TRUSTED = new Set(Object.values(GROUPS).flat().map(normPub));
 export const isTrusted = (publisher) => TRUSTED.has(normPub(publisher));
 
-// Headlines must be in English or Turkish (Latin script). Drops Korean, Cyrillic, Arabic, CJK, Thai ...
+// Headlines may be in English, Turkish, German, Polish (Latin script), Russian (Cyrillic), Japanese or Chinese.
+// Drops Korean, Arabic, Thai and other scripts we do not monitor. The publisher allow-list is the real quality gate.
 export function isEnTr(title) {
   const letters = String(title || "").match(/\p{L}/gu) || [];
   if (!letters.length) return false;
-  const latin = letters.filter((c) => /\p{Script=Latin}/u.test(c)).length;
-  return latin / letters.length >= 0.9;
+  const ok = letters.filter((c) => /\p{Script=Latin}|\p{Script=Cyrillic}|\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Common}/u.test(c)).length;
+  return ok / letters.length >= 0.9;
 }
+export const isSupportedLang = isEnTr;
 
 export const keepItem = (it) => isTrusted(it.s) && isEnTr(it.t);

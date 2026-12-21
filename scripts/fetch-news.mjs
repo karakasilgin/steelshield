@@ -15,18 +15,29 @@ export const FEEDS = [
   // Restricted to established outlets (Google News site: operator) so that good sources are always searched.
   { id: "gn-pro-en", l: "en", url: gn('steel (anti-dumping OR safeguard OR tariffs OR imports OR prices) (site:reuters.com OR site:steelorbis.com OR site:gmk.center OR site:eurometal.net OR site:bigmint.co OR site:fastmarkets.com OR site:spglobal.com OR site:mining.com OR site:recyclingtoday.com OR site:ft.com OR site:bloomberg.com)', "en") },
   { id: "gn-pro-tr", l: "tr", url: gn("çelik (damping OR ithalat OR tarife OR hurda OR ihracat) (site:aa.com.tr OR site:bloomberght.com OR site:dunya.com OR site:ekonomim.com OR site:hurriyet.com.tr OR site:haberturk.com OR site:trthaber.com OR site:sabah.com.tr)", "tr") },
+  { id: "gn-trade-de", l: "de", url: gn("Stahl (Antidumping OR Schutzzölle OR Zölle OR Importe OR Schutzmaßnahmen OR CBAM)", "de") },
+  { id: "gn-ind-de", l: "de", url: gn("Stahlindustrie OR Stahlpreise OR Rohstahl OR Walzstahl OR Stahlschrott", "de") },
+  { id: "gn-trade-pl", l: "pl", url: gn("stal (antydumping OR cła OR import OR zabezpieczenie OR CBAM)", "pl") },
+  { id: "gn-ind-pl", l: "pl", url: gn("hutnictwo OR ceny stali OR produkcja stali OR złom stalowy", "pl") },
+  { id: "gn-trade-ru", l: "ru", url: gn("сталь (антидемпинговые OR пошлины OR квоты OR импорт OR CBAM)", "ru") },
+  { id: "gn-ind-ru", l: "ru", url: gn("металлургия OR цены на сталь OR выплавка стали OR прокат OR металлолом", "ru") },
+  { id: "gn-trade-ja", l: "ja", url: gn("鉄鋼 (アンチダンピング OR 関税 OR セーフガード OR 輸入 OR CBAM)", "ja") },
+  { id: "gn-ind-ja", l: "ja", url: gn("鉄鋼 OR 粗鋼生産 OR 鋼材価格 OR 鉄スクラップ", "ja") },
+  { id: "gn-trade-zh", l: "zh", url: gn("钢铁 (反倾销 OR 关税 OR 保障措施 OR 进口 OR 碳边境)", "zh") },
+  { id: "gn-ind-zh", l: "zh", url: gn("钢铁 OR 粗钢产量 OR 钢材价格 OR 螺纹钢 OR 铁矿石 OR 废钢", "zh") },
   { id: "worldsteel", l: "en", url: "https://worldsteel.org/feed/", direct: "worldsteel" },
 ];
+const LOC = { tr: "hl=tr&gl=TR&ceid=TR:tr", de: "hl=de&gl=DE&ceid=DE:de", pl: "hl=pl&gl=PL&ceid=PL:pl", ru: "hl=ru&gl=RU&ceid=RU:ru", ja: "hl=ja&gl=JP&ceid=JP:ja", zh: "hl=zh-CN&gl=CN&ceid=CN:zh-Hans" };
 function gn(q, lang) {
-  const loc = lang === "tr" ? "hl=tr&gl=TR&ceid=TR:tr" : "hl=en-US&gl=US&ceid=US:en";
+  const loc = LOC[lang] || "hl=en-US&gl=US&ceid=US:en";
   return `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:7d")}&${loc}`;
 }
 
-const RELEVANT = /steel|iron ore|\bhrc\b|rebar|scrap|cbam|carbon border|aluminium and steel|çelik|demir|hurda|cevher|inşaat demiri|nucor|arcelor|tata steel|posco|thyssen|baowu|cleveland-cliffs|erdemir|kardemir|habaş|çolakoğlu/i;
+const RELEVANT = /steel|iron ore|\bhrc\b|rebar|scrap|cbam|carbon border|aluminium and steel|çelik|demir|hurda|cevher|inşaat demiri|nucor|arcelor|tata steel|posco|thyssen|baowu|cleveland-cliffs|erdemir|kardemir|habaş|çolakoğlu|stahl|roheisen|eisenerz|walzstahl|stali\b|stal\b|stalow|hutnic|złom|rudy żelaza|сталь|стали\b|стальн|металлург|чугун|металлопрокат|железн[а-я]* руд|металлолом|鉄鋼|製鉄|鋼材|粗鋼|高炉|電炉|钢铁|钢材|粗钢|螺纹钢|热轧|铁矿|废钢/i;
 export function classify(t) {
-  if (/anti-?dumping|countervailing|safeguard|section 232|tariff|duty|duties|quota|\btrq\b|trade remed|damping|gümrük vergisi|tarife|korunma önlem|kota|vergi|ithalat önlem|sanction|export ban|ihracat yasa/i.test(t)) return "trade";
-  if (/cbam|carbon border|carbon tax|emissions trading|\bets\b|karbon/i.test(t)) return "cbam";
-  if (/price|prices|\bhrc\b|rebar|scrap|iron ore|futures|\$\/t|per tonne|fiyat|hurda|cevher|ton başına/i.test(t)) return "prices";
+  if (/anti-?dumping|countervailing|safeguard|section 232|tariff|duty|duties|quota|\btrq\b|trade remed|damping|gümrük vergisi|tarife|korunma önlem|kota|vergi|ithalat önlem|sanction|export ban|ihracat yasa|antidumping|schutzzoll|zoll|zölle|schutzmaßnahme|cło|cła|antydumping|zabezpiecz|пошлин|антидемпинг|квот|関税|アンチダンピング|セーフガード|关税|反倾销|保障措施|配额/i.test(t)) return "trade";
+  if (/cbam|carbon border|carbon tax|emissions trading|\bets\b|karbon|co2-grenz|węglow|углерод|炭素|碳/i.test(t)) return "cbam";
+  if (/price|prices|\bhrc\b|rebar|scrap|iron ore|futures|\$\/t|per tonne|fiyat|hurda|cevher|ton başına|preis|preise|cena|ceny|цен|価格|市況|价格|行情/i.test(t)) return "prices";
   return "industry";
 }
 const dec = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();

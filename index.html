@@ -914,7 +914,7 @@ const _rHome=rHome;rHome=function(){_rHome();const h=$("#home"),hero=h&&h.queryS
   if(!a||!it.length)return;const d=document.createElement("div");d.className="card";d.id="homeNews";d.innerHTML=`<div class="hd" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Latest headlines</h2><button class="btn" data-v="news">All news</button></div><div class="hnews">${it.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.t)}</b><span class="meta"><span>${esc(x.s)}</span><span>·</span><span>${esc(ago(x.d))}</span></span></a>`).join("")}</div>`;a.after(d)};
 /* ---------- read headlines aloud (browser speech synthesis; headlines only) ---------- */
 const TTS={ok:"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window,list:[],i:-1,on:false,paused:false,voices:[]};
-const ttsLang=x=>x&&x.l==="tr"?"tr-TR":"en-US";
+const TTSL={tr:"tr-TR",de:"de-DE",pl:"pl-PL",ru:"ru-RU",ja:"ja-JP",zh:"zh-CN"};const ttsLang=x=>(x&&TTSL[x.l])||"en-US";
 function ttsVoice(lang){const v=TTS.voices.length?TTS.voices:(TTS.voices=speechSynthesis.getVoices());const p=lang.slice(0,2);return v.find(x=>x.lang===lang)||v.find(x=>x.lang.toLowerCase().startsWith(p))||null}
 function ttsUi(){const pl=$("#ttsPlay"),st=$("#ttsStop");if(!pl)return;pl.textContent=!TTS.on?"Listen to headlines":TTS.paused?"Resume":"Pause";st.hidden=!TTS.on}
 function ttsMark(){const cur=TTS.on&&TTS.list[TTS.i];$$("#newsBody a.nlead,#newsBody a.ncard").forEach(a=>a.classList.toggle("speaking",!!cur&&a.getAttribute("href")===cur.u));const s=$("#newsBody .speaking");if(s&&TTS.on)try{s.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
