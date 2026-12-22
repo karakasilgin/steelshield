@@ -39,7 +39,7 @@ export function parseOfficialRss(xml, label, hostRe) {
   return out;
 }
 
-const UA = { "user-agent": "Mozilla/5.0 (SteelShield watcher; +https://github.com/karakasilgin/steelshield)" };
+const UA = { "user-agent": "Mozilla/5.0 (TradeShield watcher; +https://github.com/karakasilgin/steelshield)" };
 const since = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
 
 export const SOURCES = [

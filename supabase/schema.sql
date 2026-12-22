@@ -1,4 +1,4 @@
--- SteelShield · Supabase (Postgres) şeması
+-- TradeShield · Supabase (Postgres) şeması
 -- Supabase → SQL Editor'de bir kez çalıştırın. Tekrar çalıştırmak güvenlidir.
 -- Herkes OKUYABİLİR (anon), yazma yalnızca service key ile (GitHub Action) yapılır.
 

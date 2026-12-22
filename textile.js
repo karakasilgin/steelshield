@@ -1,4 +1,4 @@
-/* SteelShield textile module: Turkish trade-defense records for textile inputs.
+/* TradeShield textile module: Turkish trade-defense records for textile inputs.
    Only records that could be confirmed in at least one named published report are listed.
    The official Ministry of Trade and Resmi Gazete pages could not be opened when this file was built,
    so every record carries verified:false and a link to the report it comes from. Rates and HS codes that the

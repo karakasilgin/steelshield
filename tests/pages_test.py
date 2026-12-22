@@ -46,7 +46,7 @@ try:
     chk("Weekly brief" in pg.locator("#repBrief").inner_text(),"brief rendered")
     chk(pg.locator("#repPub").inner_text().strip()!="","publications card")
     chk(pg.locator("#repLatest .brow").count()>0,"latest changes")
-    chk(pg.locator("a[href='exports/steelshield-weekly-brief.pdf']").count()==1,"pdf link")
+    chk(pg.locator("a[href='exports/tradeshield-weekly-brief.pdf']").count()==1,"pdf link")
     chk(pg.locator("#repBrief a[href^='http']").count()>0,"news links")
     chk(pg.locator("#repBrief a[href^='javascript']").count()==0,"no js links")
     # quick links from overview

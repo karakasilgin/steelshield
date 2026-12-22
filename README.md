@@ -1,6 +1,6 @@
-# SteelShield
+# TradeShield
 
-Demir-çelik (GTİP 72/73) ticaret savunma önlemleri izleme aracı: anti-damping, telafi edici vergi, korunma/TRQ, Section 232, CBAM; indirilmiş maliyet simülatörü; WTO vaka listesi; çok dilli (EN, TR, DE, FR, ES, RU, AR); canlı çelik haberleri.
+Üç sektörde ticaret savunma ve düzenleme önlemlerini kaynak bağlantılarıyla izleyen çok sektörlü araç: **demir çelik** (GTİP 72/73: damping, telafi edici vergi, korunma/TRQ, Section 232, CBAM; maliyet simülatörü; WTO vaka listesi), **Türkiye tekstil** (iplik ve kumaş önlemleri, haberler, hesaplayıcılar) ve **ulaşım** (raylı sistemler, denizcilik, havacılık: AB ETS, FuelEU, IMO, ABD Section 301, AB yabancı sübvansiyon soruşturmaları, ReFuelEU; haberler ve hesaplayıcılar). Üst çubuktaki sektör seçiciyle geçiş yapılır. Çok dilli arayüz (EN, TR, DE, FR, ES, RU, AR); Wall-E asistanı kaynaklı ve incelenmiş bilgiyle çalışır.
 
 Canlı adres: https://karakasilgin.github.io/steelshield/
 
@@ -9,6 +9,8 @@ Canlı adres: https://karakasilgin.github.io/steelshield/
 |---|---|
 | `index.html` | Uygulamanın kendisi (tek sayfa) |
 | `data.js` | Doğrulanmış karar kayıtları (kaynak bağlantılı) |
+| `textile.js`, `transport.js` | Tekstil ve ulaşım kayıtları (her kayıtta kaynak bağlantısı ve doğrulama durumu) |
+| `news-textile.json`, `news-transport.json` | Saatlik Action'ın yazdığı sektör haberleri |
 | `wto.js` | WTO Ticaret Çareleri Portalı vaka listesi |
 | `i18n.js` | 7 dil çevirileri |
 | `news.json` | Haber akışı; GitHub Actions otomatik günceller, elle düzenlemeyin |

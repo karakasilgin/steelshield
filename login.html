@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in — SteelShield</title><meta name="robots" content="noindex"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<title>Sign in — TradeShield</title><meta name="robots" content="noindex"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://czxfvpoatuvqmxboqdtp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>:root{--cob:#0F6F6A;--bg:#F4F6F8;--card:#fff;--ink:#0F1B2D;--mute:#5B6B7F;--line:#E1E6EC;--err:#B42318}@media(prefers-color-scheme:dark){:root{--bg:#0E141B;--card:#151D26;--ink:#E8EDF3;--mute:#9AA7B6;--line:#232D39;--err:#FDA29B}}
@@ -13,8 +13,8 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input{width
 .go{width:100%;min-height:44px;margin-top:18px;border:0;border-radius:9px;background:var(--cob);color:#fff;font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.6;cursor:wait}
 .msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--err)}.msg.ok{color:var(--cob)}.hint{font-size:12px;color:var(--mute);margin-top:6px}.foot{margin-top:16px;font-size:12px;color:var(--mute);text-align:center}.foot a{color:var(--mute)}
 .opt{font-weight:400;color:var(--mute)}.hide{display:none}</style></head><body>
-<div class="w"><div class="bar"><a href="./" data-t="back">← SteelShield</a><div class="lg"><button type="button" data-l="en">EN</button> <button type="button" data-l="tr">TR</button></div></div>
-<div class="card"><h1 data-t="h1">Welcome to SteelShield</h1><p class="sub" data-t="sub">Sign in to keep your watchlist rules on every device and get alerts.</p>
+<div class="w"><div class="bar"><a href="./" data-t="back">← TradeShield</a><div class="lg"><button type="button" data-l="en">EN</button> <button type="button" data-l="tr">TR</button></div></div>
+<div class="card"><h1 data-t="h1">Welcome to TradeShield</h1><p class="sub" data-t="sub">Sign in to keep your watchlist rules on every device and get alerts.</p>
 <div class="tabs" role="tablist"><button type="button" id="tIn" role="tab" data-t="tin">Sign in</button><button type="button" id="tUp" role="tab" data-t="tup">Create account</button></div>
 <form id="f" novalidate>
 <div id="nameRow" class="hide"><label for="n"><span data-t="name">Name</span> <span class="opt" data-t="opt">(optional)</span></label><input id="n" maxlength="80" autocomplete="name">
@@ -23,13 +23,13 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input{width
 <label for="p" data-t="pw">Password</label><input id="p" type="password" autocomplete="current-password" maxlength="72" required>
 <div class="hint hide" id="pwHint" data-t="pwh">At least 8 characters with letters and numbers (or 12+ characters).</div>
 <button class="go" id="go" type="submit" data-t="tin">Sign in</button><p class="msg" id="msg" role="status" aria-live="polite"></p></form></div>
-<p class="foot"><span data-t="priv">Your account data is stored in SteelShield's Supabase database. Passwords are never stored in readable form.</span> <a href="legal.html#privacy" data-t="pl">Privacy</a></p></div>
+<p class="foot"><span data-t="priv">Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.</span> <a href="legal.html#privacy" data-t="pl">Privacy</a></p></div>
 <script>
 const SB="https://czxfvpoatuvqmxboqdtp.supabase.co",SBK="sb_publishable_NbE8hdfiX60xTUIuxVjx3g_olTKUwy0";
-const T={en:{back:"← SteelShield",h1:"Welcome to SteelShield",sub:"Sign in to keep your watchlist rules on every device and get alerts.",subUp:"Create a free account. Your watchlist rules and alerts are saved to it.",tin:"Sign in",tup:"Create account",name:"Name",company:"Company",opt:"(optional)",opt2:"(optional)",email:"Email",pw:"Password",pwh:"At least 8 characters with letters and numbers (or 12+ characters).",priv:"Your account data is stored in SteelShield's Supabase database. Passwords are never stored in readable form.",pl:"Privacy",
+const T={en:{back:"← TradeShield",h1:"Welcome to TradeShield",sub:"Sign in to keep your watchlist rules on every device and get alerts.",subUp:"Create a free account. Your watchlist rules and alerts are saved to it.",tin:"Sign in",tup:"Create account",name:"Name",company:"Company",opt:"(optional)",opt2:"(optional)",email:"Email",pw:"Password",pwh:"At least 8 characters with letters and numbers (or 12+ characters).",priv:"Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.",pl:"Privacy",
  e_mail:"Enter a valid email address.",e_pw:"Enter your password.",ok:"Signed in. Redirecting…",
  invalid_credentials:"Wrong email or password.",bad_email:"Enter a valid email address.",weak_password:"Password must be at least 8 characters and contain letters and numbers (or be 12+ characters).",bad_password:"Password is too long (max 72 characters).",email_taken:"An account with this email already exists. Try signing in.",rate_limited:"Too many sign-up attempts from this network. Try again later.",unavailable:"The account service is unavailable right now. Try again shortly.",too_large:"Request too large.",bad_json:"Request could not be read."},
-tr:{back:"← SteelShield",h1:"SteelShield'e hoş geldiniz",sub:"İzleme kurallarınızı her cihazda saklamak ve uyarı almak için giriş yapın.",subUp:"Ücretsiz hesap oluşturun. İzleme kurallarınız ve uyarılarınız hesabınızda saklanır.",tin:"Giriş yap",tup:"Hesap oluştur",name:"Ad",company:"Şirket",opt:"(isteğe bağlı)",opt2:"(isteğe bağlı)",email:"E-posta",pw:"Şifre",pwh:"En az 8 karakter, harf ve rakam içermeli (veya 12+ karakter).",priv:"Hesap verileriniz SteelShield'in Supabase veritabanında tutulur. Şifreler okunabilir biçimde saklanmaz.",pl:"Gizlilik",
+tr:{back:"← TradeShield",h1:"TradeShield'e hoş geldiniz",sub:"İzleme kurallarınızı her cihazda saklamak ve uyarı almak için giriş yapın.",subUp:"Ücretsiz hesap oluşturun. İzleme kurallarınız ve uyarılarınız hesabınızda saklanır.",tin:"Giriş yap",tup:"Hesap oluştur",name:"Ad",company:"Şirket",opt:"(isteğe bağlı)",opt2:"(isteğe bağlı)",email:"E-posta",pw:"Şifre",pwh:"En az 8 karakter, harf ve rakam içermeli (veya 12+ karakter).",priv:"Hesap verileriniz TradeShield'in Supabase veritabanında tutulur. Şifreler okunabilir biçimde saklanmaz.",pl:"Gizlilik",
  e_mail:"Geçerli bir e-posta adresi girin.",e_pw:"Şifrenizi girin.",ok:"Giriş yapıldı. Yönlendiriliyorsunuz…",
  invalid_credentials:"E-posta veya şifre hatalı.",bad_email:"Geçerli bir e-posta adresi girin.",weak_password:"Şifre en az 8 karakter olmalı ve harf ile rakam içermeli (veya 12+ karakter).",bad_password:"Şifre çok uzun (en fazla 72 karakter).",email_taken:"Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.",rate_limited:"Bu ağdan çok fazla kayıt denemesi yapıldı. Daha sonra tekrar deneyin.",unavailable:"Hesap servisi şu an kullanılamıyor. Biraz sonra tekrar deneyin.",too_large:"İstek çok büyük.",bad_json:"İstek okunamadı."}};
 const $=s=>document.querySelector(s);let LG="en",MODE="in";
@@ -37,7 +37,7 @@ try{const v=JSON.parse(localStorage.getItem("ss2_lang")||"null");LG=v==="tr"?"tr
 const q=new URLSearchParams(location.search);if(q.get("mode")==="up")MODE="up";
 const AUTH={set(v){try{localStorage.setItem("ss2_auth",JSON.stringify(v))}catch(e){}}};
 function nextUrl(){const n=q.get("next");return n&&/^[A-Za-z0-9_\-./#?=&]*$/.test(n)&&!/^\/\/|^[a-z]+:/i.test(n)?n:"./"}
-function render(){const t=T[LG];document.documentElement.lang=LG;document.title=t.tin+" — SteelShield";
+function render(){const t=T[LG];document.documentElement.lang=LG;document.title=t.tin+" — TradeShield";
  document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(el.id==="go"||el.id==="tIn"||el.id==="tUp")return;if(t[k]!=null)el.textContent=t[k]});
  $("#tIn").textContent=t.tin;$("#tUp").textContent=t.tup;$("#go").textContent=MODE==="up"?t.tup:t.tin;
  $(".sub").textContent=MODE==="up"?t.subUp:t.sub;

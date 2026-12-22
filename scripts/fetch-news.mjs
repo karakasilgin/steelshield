@@ -66,7 +66,7 @@ async function mainSteel() {
   const got = []; let ok = 0;
   for (const f of FEEDS) {
     try {
-      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (SteelShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
+      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (TradeShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const items = parseRss(await r.text(), f); got.push(...items); ok++;
       console.log(f.id, items.length);
@@ -102,33 +102,51 @@ export function classifyTx(t) {
   if (/price|prices|fiyat|cotton prices|pamuk|ihracat|export|exports|ihracatı|Export|demand|talep|sipariş|order/i.test(t)) return "market";
   return "industry";
 }
-async function mainTx() {
+async function mainSector(cfg) {
   let prev = { items: [] };
-  try { prev = JSON.parse(await readFile("news-textile.json", "utf8")); } catch {}
+  try { prev = JSON.parse(await readFile(cfg.file, "utf8")); } catch {}
   const got = []; let ok = 0;
-  for (const f of FEEDS_TX) {
+  for (const f of cfg.feeds) {
     try {
-      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (SteelShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
+      const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (TradeShield news bot; +https://github.com/karakasilgin/steelshield)" }, signal: AbortSignal.timeout(25000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const items = parseRss(await r.text(), f); got.push(...items); ok++; console.log(f.id, items.length);
     } catch (e) { console.log("FAIL", f.id, String(e)); }
   }
-  if (!ok) { console.log("all textile feeds failed; keeping previous news-textile.json"); return; }
+  if (!ok) { console.log("all feeds failed; keeping previous", cfg.file); return; }
   const cutoff = Date.now() - 14 * 864e5, now = Date.now() + 36e5, seen = new Set(), items = [], perPub = {}, drop = { rel: 0, pub: {} };
   for (const it of [...got, ...(prev.items || [])].sort((a, b) => new Date(b.d) - new Date(a.d))) {
     const t = Date.parse(it.d);
     if (t < cutoff || t > now) continue;
-    if (!RELEVANT_TX.test(it.t)) { drop.rel++; continue; }
+    if (!cfg.relevant.test(it.t)) { drop.rel++; continue; }
     if (!keepItem(it)) { drop.pub[it.s] = (drop.pub[it.s] || 0) + 1; continue; }
     const k = key(it.t); if (seen.has(k)) continue;
     if ((perPub[it.s] = (perPub[it.s] || 0) + 1) > 12) continue;
-    seen.add(k); items.push({ ...it, c: classifyTx(it.t) });
+    seen.add(k); items.push({ ...it, c: cfg.classify(it.t) });
   }
-  console.log("textile dropped: not relevant", drop.rel, "| publisher not allow-listed (top):", JSON.stringify(Object.entries(drop.pub).sort((a, b) => b[1] - a[1]).slice(0, 15)));
-  const out = { updated: new Date().toISOString(), feeds: ok + "/" + FEEDS_TX.length, items: items.slice(0, 120) };
-  if (JSON.stringify(out.items) === JSON.stringify(prev.items || [])) { console.log("textile: no change"); return; }
-  await writeFile("news-textile.json", JSON.stringify(out) + "\n");
-  console.log("wrote", out.items.length, "textile items");
+  console.log(cfg.file, "dropped: not relevant", drop.rel, "| publisher not allow-listed (top):", JSON.stringify(Object.entries(drop.pub).sort((a, b) => b[1] - a[1]).slice(0, 15)));
+  const out = { updated: new Date().toISOString(), feeds: ok + "/" + cfg.feeds.length, items: items.slice(0, 120) };
+  if (JSON.stringify(out.items) === JSON.stringify(prev.items || [])) { console.log(cfg.file, "no change"); return; }
+  await writeFile(cfg.file, JSON.stringify(out) + "\n");
+  console.log("wrote", out.items.length, "items to", cfg.file);
 }
-async function main() { await mainSteel(); await mainTx(); }
+
+async function mainTx() { return mainSector({ file: "news-textile.json", feeds: FEEDS_TX, relevant: RELEVANT_TX, classify: classifyTx }); }
+async function mainTp() { return mainSector({ file: "news-transport.json", feeds: FEEDS_TP, relevant: RELEVANT_TP, classify: classifyTp }); }
+
+export const FEEDS_TP = [
+  { id: "gn-tp-rail-en", l: "en", url: gn('(railway OR "rolling stock" OR locomotive OR "high-speed rail" OR "electric train") (tariff OR "anti-dumping" OR subsidy OR tender OR sanctions OR "foreign subsidies" OR orders OR contract)', "en") },
+  { id: "gn-tp-sea-en", l: "en", url: gn('(shipping OR shipbuilding OR shipyard OR "container line") ("EU ETS" OR FuelEU OR "port fees" OR IMO OR "Section 301" OR tariff OR "net-zero framework" OR newbuild)', "en") },
+  { id: "gn-tp-air-en", l: "en", url: gn('(Airbus OR Boeing OR aircraft OR airline OR aviation) (tariff OR subsidy OR ReFuelEU OR SAF OR "EU ETS" OR CORSIA OR deliveries OR "trade deal")', "en") },
+  { id: "gn-tp-rail-tr", l: "tr", url: gn("demiryolu OR \"raylı sistem\" OR vagon OR lokomotif OR \"yüksek hızlı tren\" OR TÜRASAŞ OR TCDD", "tr") },
+  { id: "gn-tp-sea-tr", l: "tr", url: gn("gemi inşa OR tersane OR denizcilik OR armatör OR \"deniz taşımacılığı\" (ETS OR karbon OR ihracat OR sipariş OR vergi)", "tr") },
+  { id: "gn-tp-air-tr", l: "tr", url: gn("havacılık OR THY OR \"uçak siparişi\" OR havayolu OR \"sürdürülebilir havacılık yakıtı\"", "tr") },
+];
+export const RELEVANT_TP = /\b(rail|railway|railways|railroad|trains?|locomotives?|rolling stock|wagons?|trams?|metro|ships?|shipping|shipbuilding|shipyards?|vessels?|maritime|tankers?|bunker|bunkering|IMO|FuelEU|EU ETS|ETS|aircraft|airlines?|aviation|Airbus|Boeing|flights?|SAF|ReFuelEU|CORSIA)\b|demiryol|raylı|vagon|lokomotif|\btrenler?\b|\btren\b|gemi|tersane|denizcilik|armatör|havacılık|uçak|havayolu|\bTHY\b/i;
+export function classifyTp(t) {
+  const mode = /\b(rail|railway|railways|railroad|trains?|locomotives?|rolling stock|wagons?|trams?|metro)\b|demiryol|raylı|vagon|lokomotif|\btrenler?\b|\btren\b|TÜRASAŞ|TCDD/i.test(t) ? "rail" : /\b(aircraft|airlines?|aviation|Airbus|Boeing|flights?|SAF|CORSIA|ReFuelEU)\b|uçak|havacılık|havayolu|\bTHY\b/i.test(t) ? "aviation" : "maritime";
+  const kind = /anti-?dumping|damping|tariffs?|\bduty\b|duties|subsid|sanction|Section 301|port fees|tender|gümrük|tarife|vergi|ihale/i.test(t) ? "trade" : /\bETS\b|FuelEU|\bIMO\b|emissions?|carbon|net-zero|ReFuelEU|\bSAF\b|CORSIA|karbon|emisyon/i.test(t) ? "rules" : "market";
+  return mode + "|" + kind;
+}
+async function main() { await mainSteel(); await mainTx(); await mainTp(); }
 if (import.meta.url === `file://${process.argv[1]}`) main();

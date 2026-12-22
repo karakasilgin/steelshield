@@ -1,6 +1,6 @@
 // Builds two separate Excel files from the repo data:
-//   exports/steelshield-measures.xlsx  <- data.js + wto.js (verified measure records, company rates, timelines, WTO cases)
-//   exports/steelshield-news.xlsx      <- news.json merged into exports/news-archive.json (history is kept)
+//   exports/tradeshield-measures.xlsx  <- data.js + wto.js (verified measure records, company rates, timelines, WTO cases)
+//   exports/tradeshield-news.xlsx      <- news.json merged into exports/news-archive.json (history is kept)
 // A file is rewritten only when its content changed, so commits stay small.
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -60,9 +60,9 @@ function write(name, key, sheets, payload) {
     return [t === "1" ? "CVD" : "AD", R[+r] ?? "", E[+e] ?? "", CAT[c] ?? c, from, to, init, no];
   });
   const M = v.SS_WTO_META || {};
-  const info = [["SteelShield measures export"], ["Generated from data.js and wto.js in the repository (auto-built)."], ["Verified records source-linked per row; '' means not verified and intentionally blank."], ["WTO sheet: " + (M.source || "") + ", pulled " + (M.pulled || "") + ", data as of " + (M.asOf || "") + "."], ["Not legal advice; confirm against the official text before customs filing."], ["https://karakasilgin.github.io/steelshield/"]];
+  const info = [["TradeShield measures export"], ["Generated from data.js and wto.js in the repository (auto-built)."], ["Verified records source-linked per row; '' means not verified and intentionally blank."], ["WTO sheet: " + (M.source || "") + ", pulled " + (M.pulled || "") + ", data as of " + (M.asOf || "") + "."], ["Not legal advice; confirm against the official text before customs filing."], ["https://karakasilgin.github.io/steelshield/"]];
   const payload = { meas, comp, tl, wto, M };
-  write("steelshield-measures.xlsx", "measures", [
+  write("tradeshield-measures.xlsx", "measures", [
     ["About", XLSX.utils.aoa_to_sheet(info)],
     ["Measures", sheet(meas, ["ID", "Case / notice", "Importer", "Importer name", "Targets", "Category", "Product", "HS", "Type", "Duty min %", "Duty max %", "Rate text", "Status", "Effective", "Expiry", "Updated", "Agency", "Source link", "Summary"], [6, 34, 8, 18, 14, 12, 34, 10, 14, 10, 10, 30, 12, 12, 12, 12, 28, 50, 70], 17)],
     ["Company rates", sheet(comp, ["Measure ID", "Case / notice", "Importer", "Entity", "Origin", "Rate", "All others", "Other fields"], [10, 34, 8, 40, 8, 10, 10, 30])],
@@ -82,10 +82,10 @@ function write(name, key, sheets, payload) {
   const kept = arch.slice(0, 20000);
   const CATN = { trade: "Trade defense", prices: "Prices", cbam: "CBAM", industry: "Industry" };
   const rows = kept.map((x) => [x.d.slice(0, 16).replace("T", " "), CATN[x.c] || x.c, x.l.toUpperCase(), x.t, x.s, x.u, x.a.slice(0, 16).replace("T", " ")]);
-  const info = [["SteelShield news archive"], ["Headline, publisher, date and link only; articles belong to their publishers and open on their own sites."], ["Collected automatically from Google News and worldsteel RSS feeds every 2 hours; history is kept here. Not verified by SteelShield."], ["Times are UTC."], ["https://karakasilgin.github.io/steelshield/"]];
+  const info = [["TradeShield news archive"], ["Headline, publisher, date and link only; articles belong to their publishers and open on their own sites."], ["Collected automatically from Google News and worldsteel RSS feeds every 2 hours; history is kept here. Not verified by TradeShield."], ["Times are UTC."], ["https://karakasilgin.github.io/steelshield/"]];
   const changed = JSON.stringify(kept) !== JSON.stringify(JSON.parse(fs.existsSync(AP) ? read(AP) : "[]"));
   if (changed) fs.writeFileSync(AP, JSON.stringify(kept));
-  write("steelshield-news.xlsx", "news", [
+  write("tradeshield-news.xlsx", "news", [
     ["About", XLSX.utils.aoa_to_sheet(info)],
     ["News", sheet(rows, ["Published (UTC)", "Category", "Lang", "Headline", "Publisher", "Link", "Collected (UTC)"], [17, 15, 6, 90, 26, 60, 17], 5)],
   ], kept.map((x) => x.u + x.d));

@@ -28,7 +28,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json news-textile.json reports.json exports
+          git add news.json news-textile.json news-transport.json reports.json exports
           git diff --cached --quiet || (git commit -m "Update news and exports" && git pull --rebase -q && git push)
       - name: Supabase senkronu
         env:

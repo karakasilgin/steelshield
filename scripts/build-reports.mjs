@@ -1,4 +1,4 @@
-// Builds reports.json: a weekly trade-defense brief generated only from SteelShield's own records and the
+// Builds reports.json: a weekly trade-defense brief generated only from TradeShield's own records and the
 // trusted-publisher news archive (no free text is invented), plus a list of publications from international bodies.
 // Past weeks are frozen once the following week has been written; the current and previous week are recomputed.
 import fs from "node:fs";

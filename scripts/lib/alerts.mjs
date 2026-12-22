@@ -27,9 +27,9 @@ export function matchAll(watches, measures, now = Date.now()) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export function digestEmail(items, site) {
   const shown = items.slice(0, 10), more = items.length - shown.length;
-  const subject = items.length === 1 ? `SteelShield: ${items[0].title.slice(0, 80)}` : `SteelShield: ${items.length} yeni uyarı`;
+  const subject = items.length === 1 ? `TradeShield: ${items[0].title.slice(0, 80)}` : `TradeShield: ${items.length} yeni uyarı`;
   const li = shown.map(i => `<li><b>${esc(i.title)}</b><br><small>Kural: ${esc(i.rule || "")}${i.url ? ` · <a href="${esc(i.url)}">Resmî kaynak</a>` : ""}</small></li>`).join("");
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px"><h2 style="margin:0 0 8px">SteelShield uyarıları</h2><ul style="padding-left:18px">${li}</ul>${more > 0 ? `<p>… ve ${more} uyarı daha.</p>` : ""}<p><a href="${esc(site)}#alerts">Bildirim merkezini aç</a><br><small>E-posta almak istemiyorsanız sitedeki Hesap kartından kapatabilirsiniz.</small></p></div>`;
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px"><h2 style="margin:0 0 8px">TradeShield uyarıları</h2><ul style="padding-left:18px">${li}</ul>${more > 0 ? `<p>… ve ${more} uyarı daha.</p>` : ""}<p><a href="${esc(site)}#alerts">Bildirim merkezini aç</a><br><small>E-posta almak istemiyorsanız sitedeki Hesap kartından kapatabilirsiniz.</small></p></div>`;
   const text = shown.map(i => `- ${i.title}${i.url ? " " + i.url : ""}`).join("\n") + (more > 0 ? `\n… ve ${more} uyarı daha.` : "") + `\n\nBildirim merkezi: ${site}#alerts`;
   return { subject, html, text };
 }

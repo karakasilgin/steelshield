@@ -1,4 +1,4 @@
-/* SteelShield visual system — clear, modern, friendly.
+/* TradeShield visual system — clear, modern, friendly.
    Cool-grey canvas, white cards (12px radius, soft shadow), deep-teal brand, warm amber accent.
    One family (Manrope) at clear weights; mono only for codes. Sentence-case labels, 8px spacing grid.
    Every interactive element has a visible hover, focus and pressed state. */
@@ -300,8 +300,8 @@ a.speaking{outline:2px solid var(--brand);outline-offset:2px}
 .wteach small{color:var(--mute);font-size:12px}.wteach .wtb{display:flex;gap:8px}
 
 /* textile module and Wall-E reset */
-body.sec-tx .nav[data-s=steel],body.sec-tx .tabbar [data-s=steel]{display:none!important}
-body:not(.sec-tx) [data-s=tx]{display:none!important}
+body.sec-tx .nav[data-s=steel],body.sec-tx .tabbar [data-s=steel],body.sec-tp .nav[data-s=steel],body.sec-tp .tabbar [data-s=steel]{display:none!important}
+body:not(.sec-tx) [data-s=tx],body:not(.sec-tp) [data-s=tp]{display:none!important}
 .txm{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}.txm:last-child{border-bottom:0}
 .txn{padding:8px 0;border-bottom:1px solid var(--line)}.txn a{color:inherit}.txn:last-child{border-bottom:0}
 .txg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px}

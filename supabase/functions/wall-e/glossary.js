@@ -110,6 +110,6 @@ export const GLOSSARY = [
     en: ["Melt and pour origin", "The country where steel was first melted and cast. Some customs regimes, including US reporting rules for steel imports, look at melt-and-pour country rather than where the product was finished; confirm the details in the official notice."],
     tr: ["Eritme-döküm (melt and pour) menşei", "Çeliğin ilk eritilip döküldüğü ülkedir. ABD'nin çelik ithalatı bildirim kuralları dahil bazı gümrük rejimleri, ürünün işlendiği ülke yerine eritme-döküm ülkesine bakar; ayrıntıyı resmî bildirimde doğrulayın."] },
   { id: "wto", kw: ["wto", "dto", "dünya ticaret", "dunya ticaret", "world trade organization"],
-    en: ["WTO and trade remedies", "WTO members notify their anti-dumping, countervailing and safeguard actions to the WTO, which publishes semi-annual reports. SteelShield's WTO case list shows iron and steel measures by reporting member."],
-    tr: ["DTÖ ve ticaret önlemleri", "DTÖ üyeleri anti-damping, telafi edici ve korunma uygulamalarını DTÖ'ye bildirir ve DTÖ bunları altı aylık raporlarla yayımlar. SteelShield'in DTÖ dava listesi demir çelik önlemlerini bildiren üyeye göre gösterir."] },
+    en: ["WTO and trade remedies", "WTO members notify their anti-dumping, countervailing and safeguard actions to the WTO, which publishes semi-annual reports. TradeShield's WTO case list shows iron and steel measures by reporting member."],
+    tr: ["DTÖ ve ticaret önlemleri", "DTÖ üyeleri anti-damping, telafi edici ve korunma uygulamalarını DTÖ'ye bildirir ve DTÖ bunları altı aylık raporlarla yayımlar. TradeShield'in DTÖ dava listesi demir çelik önlemlerini bildiren üyeye göre gösterir."] },
 ];

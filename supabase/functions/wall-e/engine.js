@@ -1,5 +1,5 @@
 // Wall-E yerel cevap motoru: harici yapay zeka servisi ve anahtar gerektirmez.
-// Soruyu Turkce/Ingilizce cozumler (ulke, onlem turu, urun, HS kodu), SteelShield kayitlarinda arar
+// Soruyu Turkce/Ingilizce cozumler (ulke, onlem turu, urun, HS kodu), TradeShield kayitlarinda arar
 // ve yalnizca kayitlarda bulunan bilgiyle kaynakli cevap yazar. Bulamazsa bulamadigini soyler.
 import { GLOSSARY } from "./glossary.js";
 
@@ -219,32 +219,32 @@ export function searchWto(idx, q) {
 
 const L = {
   tr: {
-    hi: "Merhaba! Ben Wall-E. SteelShield'in demir çelik ticaret önlemleri, DTÖ dava listesi, haberleri ve temel çelik bilgisi üzerinde arama yaparak cevap veriyorum. Bir yapay zekâ sohbet modeli değilim: yalnızca kayıtlarda bulduğumu yazarım, bulamadığımı uydurmam.",
+    hi: "Merhaba! Ben Wall-E. TradeShield'in demir çelik ticaret önlemleri, DTÖ dava listesi, haberleri ve temel çelik bilgisi üzerinde arama yaparak cevap veriyorum. Bir yapay zekâ sohbet modeli değilim: yalnızca kayıtlarda bulduğumu yazarım, bulamadığımı uydurmam.",
     help: "Şunları sorabilirsiniz:\n- Bir ülke ve ürün için önlem: \"Çin'den HRC ithalatına anti-damping var mı?\"\n- Tür bazında: \"Section 232 oranı nedir?\", \"AB korunma önlemi\"\n- DTÖ kayıtları: \"Türkiye'nin Japonya'ya dava sayısı\"\n- Terimler: \"anti-damping nedir?\", \"BF-BOF ile EAF farkı\"\n- Son haberler: \"çelik haberleri\"",
     thanks: "Rica ederim. Başka bir önlem, ülke veya terim sorabilirsiniz.",
     out: "Ben yalnızca demir çelik ve çelik ticareti (önlemler, DTÖ davaları, GTİP 72/73, ürünler ve üretim) konularında yardımcı olabilirim. Örneğin: \"Çin'den HRC ithalatına anti-damping var mı?\" ya da \"anti-damping nedir?\" diye sorabilirsiniz.",
-    none: "Bu soru için SteelShield kayıtlarında doğrulanmış bir sonuç bulamadım. Ülke, ürün (HRC, CRC, boru, inşaat demiri…) veya önlem türünü (anti-damping, korunma, Section 232, CBAM) belirterek tekrar sorabilirsiniz.",
-    note: "_Kaynak: SteelShield kayıtları" , cnt: (n, t) => `**${n}** kayıt${t ? " (" + t + ")" : ""} bulundu.`,
+    none: "Bu soru için TradeShield kayıtlarında doğrulanmış bir sonuç bulamadım. Ülke, ürün (HRC, CRC, boru, inşaat demiri…) veya önlem türünü (anti-damping, korunma, Section 232, CBAM) belirterek tekrar sorabilirsiniz.",
+    note: "_Kaynak: TradeShield kayıtları" , cnt: (n, t) => `**${n}** kayıt${t ? " (" + t + ")" : ""} bulundu.`,
     from: "Yürürlük", upd: "Güncelleme", prod: "Ürün", rate: "Oran", src: "Kaynak", sum: "Özet (kaynak metni İngilizce)", more: (n) => `${n} kayıt daha var; ülke, ürün veya tür belirterek daraltabilirsiniz.`,
-    gen: "Genel bilgi (resmî kaynak değil)", rel: (n, t) => `SteelShield'de bu türde **${n}** önlem kaydı var (${t}).`, relAsk: "Ülke veya ürün belirterek sorarsanız ilgili kaydı gösteririm.",
+    gen: "Genel bilgi (resmî kaynak değil)", rel: (n, t) => `TradeShield'de bu türde **${n}** önlem kaydı var (${t}).`, relAsk: "Ülke veya ürün belirterek sorarsanız ilgili kaydı gösteririm.",
     wto: (n, a, c, ex) => `DTÖ bildirim listesinde bu kriterlere uyan **${n}** kayıt var (anti-damping: ${a}, telafi edici: ${c}).`, wtoNone: "DTÖ bildirim listesinde bu kriterlere uyan kayıt bulamadım.", wtoGroups: "Ürün grupları", wtoDate: "Son yürürlük başlangıcı", news: "İlgili haberler (doğrulanmamış, kaynağı kontrol edin)",
-    tot: (n, by, d) => `SteelShield'de toplam **${n}** önlem kaydı var (${by}). Son güncelleme: ${d || "—"}.`,
-    noExact: "Bu ülke/ürün/tür kombinasyonu için SteelShield kayıtlarında doğrulanmış bir önlem bulamadım. Bu, önlem olmadığı anlamına gelmez; kayıtlarım kapsam dışı kalabilir, resmî kaynağı kontrol edin.", near: "Ülke koşulu olmadan en yakın kayıtlar:",
+    tot: (n, by, d) => `TradeShield'de toplam **${n}** önlem kaydı var (${by}). Son güncelleme: ${d || "—"}.`,
+    noExact: "Bu ülke/ürün/tür kombinasyonu için TradeShield kayıtlarında doğrulanmış bir önlem bulamadım. Bu, önlem olmadığı anlamına gelmez; kayıtlarım kapsam dışı kalabilir, resmî kaynağı kontrol edin.", near: "Ülke koşulu olmadan en yakın kayıtlar:",
     unkNote: (w) => `Not: “${w}” ifadesini bir ülke olarak tanıyamadım, bu yüzden sonuçlar ona göre filtrelenmedi.`,
     foot: "Ticari karar vermeden önce resmî bildirimi doğrulayın.", unk: "—",
   },
   en: {
-    hi: "Hi! I'm Wall-E. I answer by searching SteelShield's iron and steel trade-defense measures, WTO case list, news and basic steel knowledge. I'm not a generative chat model: I only report what the records contain and I don't make up what they don't.",
+    hi: "Hi! I'm Wall-E. I answer by searching TradeShield's iron and steel trade-defense measures, WTO case list, news and basic steel knowledge. I'm not a generative chat model: I only report what the records contain and I don't make up what they don't.",
     help: "You can ask, for example:\n- Measures for a country and product: \"Is there anti-dumping on HRC from China?\"\n- By type: \"What is the Section 232 rate?\", \"EU safeguard\"\n- WTO records: \"Türkiye cases against Japan\"\n- Terms: \"what is anti-dumping?\", \"BF-BOF vs EAF\"\n- Latest news: \"steel news\"",
     thanks: "You're welcome. Ask about another measure, country or term any time.",
     out: "I can only help with iron and steel and steel trade topics (measures, WTO cases, HS 72/73, products and production). For example: \"Is there anti-dumping on HRC from China?\" or \"what is anti-dumping?\".",
-    none: "I couldn't find a verified result for this in SteelShield's records. Try naming a country, a product (HRC, CRC, pipe, rebar…) or a measure type (anti-dumping, safeguard, Section 232, CBAM).",
-    note: "_Source: SteelShield records", cnt: (n, t) => `Found **${n}** record(s)${t ? " (" + t + ")" : ""}.`,
+    none: "I couldn't find a verified result for this in TradeShield's records. Try naming a country, a product (HRC, CRC, pipe, rebar…) or a measure type (anti-dumping, safeguard, Section 232, CBAM).",
+    note: "_Source: TradeShield records", cnt: (n, t) => `Found **${n}** record(s)${t ? " (" + t + ")" : ""}.`,
     from: "In force", upd: "Updated", prod: "Product", rate: "Rate", src: "Source", sum: "Summary", more: (n) => `${n} more record(s); narrow by country, product or type.`,
-    gen: "General knowledge (not an official source)", rel: (n, t) => `SteelShield holds **${n}** measure record(s) of this type (${t}).`, relAsk: "Name a country or product and I'll show the matching record.",
+    gen: "General knowledge (not an official source)", rel: (n, t) => `TradeShield holds **${n}** measure record(s) of this type (${t}).`, relAsk: "Name a country or product and I'll show the matching record.",
     wto: (n, a, c) => `The WTO notification list has **${n}** record(s) matching (anti-dumping: ${a}, countervailing: ${c}).`, wtoNone: "I found no matching records in the WTO notification list.", wtoGroups: "Product groups", wtoDate: "Latest in-force date", news: "Related news (unverified, check the source)",
-    tot: (n, by, d) => `SteelShield holds **${n}** measure records (${by}). Last update: ${d || "—"}.`,
-    noExact: "I found no verified measure in SteelShield for this country/product/type combination. That does not mean none exists; my records may not cover it, so check the official source.", near: "Closest records without the country condition:",
+    tot: (n, by, d) => `TradeShield holds **${n}** measure records (${by}). Last update: ${d || "—"}.`,
+    noExact: "I found no verified measure in TradeShield for this country/product/type combination. That does not mean none exists; my records may not cover it, so check the official source.", near: "Closest records without the country condition:",
     unkNote: (w) => `Note: I did not recognise “${w}” as a country, so the results are not filtered by it.`,
     foot: "Confirm the official notice before any business decision.", unk: "—",
   },
@@ -387,8 +387,8 @@ function answerCore(idx, messages, langHint) {
 }
 
 const SMALL = {
-  tr: { who: "Ben Wall-E, SteelShield'in demir çelik asistanıyım. Önlem kayıtlarını, DTÖ listesini, haberleri ve çelik sözlüğünü tarayıp kaynaklı cevap veririm; bulamadığımı uydurmam.", chat: "İyiyim, teşekkürler. Demir çelik ticaret önlemleri, GTİP kodları ya da çelik terimleri hakkında ne öğrenmek istersiniz?", nodet: "Bu numaraya ait bir kayıt bulamadım. Önlem kartlarındaki [#numara] bağlantılarından birini yazabilirsiniz." },
-  en: { who: "I'm Wall-E, SteelShield's iron and steel assistant. I search the measure records, the WTO list, news and a steel glossary and answer with sources. I don't make things up.", chat: "Doing well, thanks. What would you like to know about steel trade measures, HS codes or steel terms?", nodet: "I couldn't find a record with that number. Try one of the [#id] links from a measure card." },
+  tr: { who: "Ben Wall-E, TradeShield'in demir çelik asistanıyım. Önlem kayıtlarını, DTÖ listesini, haberleri ve çelik sözlüğünü tarayıp kaynaklı cevap veririm; bulamadığımı uydurmam.", chat: "İyiyim, teşekkürler. Demir çelik ticaret önlemleri, GTİP kodları ya da çelik terimleri hakkında ne öğrenmek istersiniz?", nodet: "Bu numaraya ait bir kayıt bulamadım. Önlem kartlarındaki [#numara] bağlantılarından birini yazabilirsiniz." },
+  en: { who: "I'm Wall-E, TradeShield's iron and steel assistant. I search the measure records, the WTO list, news and a steel glossary and answer with sources. I don't make things up.", chat: "Doing well, thanks. What would you like to know about steel trade measures, HS codes or steel terms?", nodet: "I couldn't find a record with that number. Try one of the [#id] links from a measure card." },
 };
 export function answer(idx, messages, langHint) {
   const msgs = messages || [];

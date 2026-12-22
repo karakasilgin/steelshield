@@ -1,4 +1,4 @@
-// SteelShield verified dataset — compiled 2026-11-30 from official / primary sources.
+// TradeShield verified dataset — compiled 2026-11-30 from official / primary sources.
 // null = not verified (never estimated). ex = exporter-specific rates (ao:1 = all-others / country-wide rate).
 // cr = verified per-origin range when firm table not loaded.
 window.SS_DATA = [

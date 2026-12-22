@@ -1,4 +1,4 @@
-// Builds exports/steelshield-measures.pdf and exports/steelshield-news.pdf from the same data as the Excel files.
+// Builds exports/tradeshield-measures.pdf and exports/tradeshield-news.pdf from the same data as the Excel files.
 // A PDF is rewritten only when its content changed, so commits stay small. Needs: npm i pdfkit
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -52,7 +52,7 @@ function footer(doc, label) {
 }
 function make(file, title, build) {
   return new Promise((res, rej) => {
-    const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 36, bufferPages: true, info: { Title: title, Author: "SteelShield", Creator: "SteelShield", CreationDate: new Date(0), ModDate: new Date(0) } });
+    const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 36, bufferPages: true, info: { Title: title, Author: "TradeShield", Creator: "TradeShield", CreationDate: new Date(0), ModDate: new Date(0) } });
     const out = fs.createWriteStream(file); doc.pipe(out); build(doc); out.on("finish", res).on("error", rej); doc.end();
   });
 }
@@ -69,18 +69,18 @@ const nm = (c) => (CN[c] && (CN[c].n || CN[c].name)) || c;
 const TYPE = { ANTI_DUMPING: "Anti-dumping", CVD: "Countervailing", SAFEGUARD: "Safeguard", SECTION_232: "Section 232", CBAM: "CBAM", EXPORT_RESTRICTION: "Export restriction" };
 const date = D.reduce((a, m) => (m.upd && m.upd > a ? m.upd : a), "");
 const mrows = D.map((m) => [{ t: String(m.id), b: 1 }, nm(m.imp), (m.tgt || []).includes("ALL") ? "All origins" : (m.tgt || []).map(nm).join(", "), TYPE[m.type] || m.type, clip(m.pn, 90) + ((m.hs || []).length ? "\nHS " + m.hs.slice(0, 5).join(", ") : ""), clip(m.rt, 110) || "—", m.st, m.eff || "—", m.url ? { t: clip(m.ag || "Source", 40), u: m.url } : clip(m.ag, 40) || "—"]);
-await out("steelshield-measures.pdf", "m", [mrows, date], "SteelShield measures", (doc) =>
+await out("tradeshield-measures.pdf", "m", [mrows, date], "TradeShield measures", (doc) =>
   table(doc, [{ h: "ID", w: 3 }, { h: "Importer", w: 9 }, { h: "Targets", w: 12 }, { h: "Type", w: 8 }, { h: "Product / HS", w: 22 }, { h: "Rate", w: 20 }, { h: "Status", w: 8 }, { h: "Effective", w: 8 }, { h: "Source", w: 14 }], mrows,
-    { title: "SteelShield — iron & steel trade-defense measures", sub: `${D.length} records · latest record update ${date || "—"} · values not verified against an official source are shown as "—" · confirm the official notice before any business decision` }) || footer(doc, "SteelShield · karakasilgin.github.io/steelshield · verified, source-linked records"));
+    { title: "TradeShield — iron & steel trade-defense measures", sub: `${D.length} records · latest record update ${date || "—"} · values not verified against an official source are shown as "—" · confirm the official notice before any business decision` }) || footer(doc, "TradeShield · karakasilgin.github.io/steelshield · verified, source-linked records"));
 
 // The embedded font covers Latin and Cyrillic; Japanese and Chinese headlines stay on the website and in the Excel file.
 const noCJK = (x) => !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(x.t || "");
 const arch = (fs.existsSync("exports/news-archive.json") ? JSON.parse(read("exports/news-archive.json")) : []).filter(keepItem).filter(noCJK).sort((a, b) => (b.d > a.d ? 1 : -1)).slice(0, 250);
 const CAT = { trade: "Trade defense", prices: "Prices", cbam: "CBAM", industry: "Industry" };
 const nrows = arch.map((x) => [x.d.slice(0, 10), CAT[x.c] || x.c, clip(x.s, 40), { t: clip(x.t, 180), u: x.u }]);
-await out("steelshield-news.pdf", "n", nrows, "SteelShield news", (doc) =>
+await out("tradeshield-news.pdf", "n", nrows, "TradeShield news", (doc) =>
   table(doc, [{ h: "Date", w: 8 }, { h: "Category", w: 10 }, { h: "Publisher", w: 16 }, { h: "Headline (opens on the publisher's site)", w: 66 }], nrows,
-    { title: "SteelShield — steel & trade news", sub: `${arch.length} latest headlines from selected publishers · headlines and links only; articles belong to their publishers and are not verified by SteelShield · Japanese and Chinese headlines are on the website and in the Excel file` }) || footer(doc, "SteelShield · news archive (latest 250)"));
+    { title: "TradeShield — steel & trade news", sub: `${arch.length} latest headlines from selected publishers · headlines and links only; articles belong to their publishers and are not verified by TradeShield · Japanese and Chinese headlines are on the website and in the Excel file` }) || footer(doc, "TradeShield · news archive (latest 250)"));
 
 // Weekly brief: latest generated brief from reports.json (built by scripts/build-reports.mjs)
 if (fs.existsSync("reports.json")) {
@@ -92,9 +92,9 @@ if (fs.existsSync("reports.json")) {
     for (const e of b.starting) rows.push(["Starting", e.date, `${nm(e.imp)} · ${TYPE[e.type] || e.type} · ${e.pn}`, `#${e.id}`]);
     for (const [c, list] of Object.entries(b.news)) for (const x of list.filter(noCJK)) rows.push(["News · " + (CAT[c] || c), x.d, { t: clip(x.s + " — " + x.t, 190), u: x.u }, ""]);
     if (!rows.length) rows.push(["—", b.from, "No record changes or tracked headlines in this period.", ""]);
-    await out("steelshield-weekly-brief.pdf", "b", [b.id, rows], "SteelShield weekly brief", (doc) =>
+    await out("tradeshield-weekly-brief.pdf", "b", [b.id, rows], "TradeShield weekly brief", (doc) =>
       table(doc, [{ h: "Section", w: 12 }, { h: "Date", w: 9 }, { h: "Item", w: 72 }, { h: "Record", w: 7 }], rows,
-        { title: `SteelShield weekly brief ${b.id} (${b.from} to ${b.to})`, sub: `${b.stats.active} active measures of ${b.stats.records} records · ${b.stats.events} record changes · ${b.stats.expiring} measures expiring within 90 days · ${b.stats.headlines} headlines · generated only from SteelShield records and trusted-publisher headlines` }));
+        { title: `TradeShield weekly brief ${b.id} (${b.from} to ${b.to})`, sub: `${b.stats.active} active measures of ${b.stats.records} records · ${b.stats.events} record changes · ${b.stats.expiring} measures expiring within 90 days · ${b.stats.headlines} headlines · generated only from TradeShield records and trusted-publisher headlines` }));
   }
 }
 fs.writeFileSync(HP, JSON.stringify(hashes, null, 1) + "\n");
