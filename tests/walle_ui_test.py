@@ -22,7 +22,7 @@ try:
     b=p.chromium.launch();pg=b.new_page(viewport={"width":1280,"height":900});pg.add_init_script("window.__SS_NOGATE=true");pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.on("dialog",lambda d:(errs.append("DIALOG "+d.message),d.dismiss()))
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
-    pg.goto("http://localhost:8769/");pg.wait_for_timeout(1500)
+    pg.goto("http://localhost:8769/?view=home");pg.wait_for_timeout(1500)
     ok("floating button visible",pg.locator("#wFab").is_visible())
     pg.click("#wFab");pg.wait_for_timeout(200)
     ok("panel opens, fab hides, input focused",pg.locator("#wPanel").is_visible() and pg.locator("#wFab").is_hidden() and pg.evaluate("document.activeElement.id")=="wIn")
@@ -73,7 +73,7 @@ try:
     pg.evaluate("localStorage.removeItem('ss2_lang')")
     # mobile
     m=b.new_page(viewport={"width":390,"height":780},is_mobile=True);m.add_init_script("window.__SS_NOGATE=true");m.on("pageerror",lambda e:errs.append("m:"+str(e)));m.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
-    m.goto("http://localhost:8769/");m.wait_for_timeout(1500)
+    m.goto("http://localhost:8769/?view=home");m.wait_for_timeout(1500)
     box=m.locator("#wFab").bounding_box();tb=m.locator(".tabbar").bounding_box()
     ok("mobile: fab sits above the tab bar",box and tb and box["y"]+box["height"]<=tb["y"]+1,(box,tb))
     m.click("#wFab");m.wait_for_timeout(200);pb=m.locator("#wPanel").bounding_box()

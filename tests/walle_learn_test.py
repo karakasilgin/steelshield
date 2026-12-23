@@ -19,7 +19,7 @@ try:
     b=p.chromium.launch();pg=b.new_page(viewport={"width":1280,"height":900});pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.add_init_script("window.__SS_NOGATE=true;try{localStorage.setItem('ss2_auth',JSON.stringify({access_token:'a.b.c',refresh_token:'r',expires_at:4102444800,email:'t@x.com'}))}catch(e){}")
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
-    pg.goto("http://localhost:8772/");pg.wait_for_timeout(1200);pg.click("#wFab")
+    pg.goto("http://localhost:8772/?view=home");pg.wait_for_timeout(1200);pg.click("#wFab")
     pg.fill("#wIn","Galvanizli çelikte çinko kaplama kalınlığı nasıl ölçülür");pg.keyboard.press("Enter");pg.wait_for_timeout(700)
     ok("taught answer is used without calling the engine",len(edge)==0 and "ölçerlerle" in pg.locator("#wLog").inner_text())
     ok("taught answer shows source link and review note",pg.locator("#wLog a[href='https://www.iso.org/standard/1.html']").count()==1 and ("incelendikten sonra" in pg.locator("#wLog").inner_text() or "added after review" in pg.locator("#wLog").inner_text()))

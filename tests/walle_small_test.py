@@ -18,7 +18,7 @@ try:
     b=p.chromium.launch();pg=b.new_page(viewport={"width":1280,"height":900});pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.add_init_script("window.__SS_NOGATE=true;try{localStorage.setItem('ss2_lang','tr')}catch(e){}")
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
-    pg.goto("http://localhost:8773/");pg.wait_for_timeout(1200);pg.select_option('#lang','tr');pg.wait_for_timeout(300);pg.click("#wFab")
+    pg.goto("http://localhost:8773/?view=home");pg.wait_for_timeout(1200);pg.select_option('#lang','tr');pg.wait_for_timeout(300);pg.click("#wFab")
     cases={"Merhaba":"Wall-E|Selam|hoş geldiniz","Günaydın":"Günaydın","nasılsın?":"İyiyim|yolunda","İyiyim sen nasılsın":"Sevindim","teşekkürler":"Rica|Ne demek","görüşürüz":"Görüşmek|Hoşça","kimsin sen":"Wall-E","ne yapabilirsin":"önlem kayıtlarını","robot musun":"dil modeli değilim","öğrenebiliyor musun":"öğret","şaka yap":"Espri","tamam":"Başka bir konuda","bravo":"Teşekkür"}
     import re
     for q,pat in cases.items():

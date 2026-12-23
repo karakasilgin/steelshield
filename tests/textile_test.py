@@ -23,7 +23,7 @@ try:
     pg.add_init_script("window.__SS_NOGATE=true;try{localStorage.setItem('ss2_auth',JSON.stringify({access_token:'a.b.c',refresh_token:'r',expires_at:4102444800,email:'t@x.com'}))}catch(e){}")
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
     pg.route("**/news-textile.json*",lambda r:r.fulfill(status=200,content_type="application/json",body=json.dumps(NEWS)))
-    pg.goto("http://localhost:8774/");pg.wait_for_timeout(1000)
+    pg.goto("http://localhost:8774/?view=home");pg.wait_for_timeout(1000)
     ok("steel is the default sector",pg.locator(".nav[data-v=explorer]").is_visible() and not pg.locator(".nav[data-v=tx-calc]").is_visible())
     pg.select_option("#sector","tx");pg.wait_for_timeout(500)
     ok("textile home shown",pg.locator("#v-tx-home.on").count()==1 and "Türkiye textile" in pg.locator("#txHome").inner_text())

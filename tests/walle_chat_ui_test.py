@@ -16,7 +16,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={"width":1280,"height":900});pg.add_init_script("window.__SS_NOGATE=true");pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
-    pg.goto("http://localhost:8771/");pg.wait_for_timeout(1200);pg.click("#wFab")
+    pg.goto("http://localhost:8771/?view=home");pg.wait_for_timeout(1200);pg.click("#wFab")
     ok("starter chips before first message",pg.locator(".wchip").count()==4 and not pg.evaluate("document.getElementById('wChips').classList.contains('fu')"))
     pg.fill("#wIn","Çin HRC");pg.keyboard.press("Enter");pg.wait_for_timeout(500)
     ok("follow-up chips replace starters (empty dropped)",pg.locator(".wchip").count()==3)
