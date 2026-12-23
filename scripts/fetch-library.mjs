@@ -41,6 +41,9 @@ FEEDS.push({ id: "Steel outlook", url: gn("(OECD OR worldsteel OR IMF) steel out
 FEEDS.push({ id: "Textile outlook", url: gn("(WTO OR ILO OR \"World Bank\" OR UNCTAD) textile apparel trade report"), body: "" });
 FEEDS.push({ id: "Transport outlook", url: gn("(UNCTAD OR IMO OR IATA OR ICAO OR IEA) shipping aviation maritime outlook report"), body: "" });
 
+// Google News lists old documents again whenever a publisher's site is re-indexed, so the feed date is a listing date.
+// A title that names only years up to 2024 is an old document, not a new publication.
+export const staleTitle = (t) => { const y = String(t).match(/\b(19|20)\d\d\b/g); if (!y) return false; const n = y.map(Number); return !n.some((v) => v >= 2025); };
 const tag = (x, n) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, "i")); return m ? m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : ""; };
 export function parseRss(xml) {
   const out = [];
@@ -83,13 +86,14 @@ async function main() {
   const cutoff = Date.now() - 400 * 864e5, now = Date.now() + 864e5, seen = new Set(), items = [], drop = { body: {}, kind: 0 };
   for (const it of [...got, ...(prev.items || [])].sort((a, b) => (b.d > a.d ? 1 : -1))) {
     const t = Date.parse(it.d); if (!(t >= cutoff && t <= now)) continue;
+    if (staleTitle(it.t)) { drop.stale = (drop.stale || 0) + 1; continue; }
     const b = it.b || bodyOf(it.s); if (!b) { drop.body[it.s] = (drop.body[it.s] || 0) + 1; continue; }
     if (!it.k && !it.direct && !KIND_RE.test(it.t)) { drop.kind++; continue; }
     const k = key(it.t); if (seen.has(k)) continue; seen.add(k);
     const sec = it.sec || tags(it.t), tr = it.tr != null ? it.tr : TR_RE.test(it.t) ? 1 : 0;
     items.push({ t: it.t.slice(0, 220), u: it.u, b, d: it.d, k: it.k || kindOf(it.t), sec, tr });
   }
-  console.log("dropped: other publishers (top)", JSON.stringify(Object.entries(drop.body).sort((a, c) => c[1] - a[1]).slice(0, 12)), "| not publication-like", drop.kind);
+  console.log("dropped: other publishers (top)", JSON.stringify(Object.entries(drop.body).sort((a, c) => c[1] - a[1]).slice(0, 12)), "| not publication-like", drop.kind, "| old-year titles", drop.stale || 0);
   const out = { updated: new Date().toISOString(), sources: ok + "/" + (FEEDS.length + 1), items: items.slice(0, 400) };
   if (JSON.stringify(out.items) === JSON.stringify(prev.items || [])) { console.log("library.json no change"); return; }
   await writeFile("library.json", JSON.stringify(out) + "\n");

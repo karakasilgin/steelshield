@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bodyOf, tags, kindOf, KIND_RE, parseRss, TR_RE } from "../scripts/fetch-library.mjs";
+import { staleTitle, bodyOf, tags, kindOf, KIND_RE, parseRss, TR_RE } from "../scripts/fetch-library.mjs";
 
 test("publisher names map to the allow-listed bodies, others are rejected", () => {
   assert.equal(bodyOf("OECD"), "OECD");
@@ -32,4 +32,11 @@ test("RSS parsing keeps title, https link, source and date; drops incomplete ite
   const r = parseRss(xml);
   assert.equal(r.length, 1);
   assert.deepEqual(r[0], { t: "World Economic Outlook", u: "https://news.google.com/x", s: "IMF", d: "2026-10-13" });
+});
+
+test("titles naming only old years are dropped", () => {
+  assert.equal(staleTitle("World Energy Outlook 2012: Golden Rules"), true);
+  assert.equal(staleTitle("Global Economic Prospects, June 2026"), false);
+  assert.equal(staleTitle("Türkiye: Article IV consultation"), false);
+  assert.equal(staleTitle("Outlook 2024-2025"), false);
 });
