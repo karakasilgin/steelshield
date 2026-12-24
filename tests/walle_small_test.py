@@ -19,10 +19,12 @@ try:
     pg.add_init_script("window.__SS_NOGATE=true;try{localStorage.setItem('ss2_lang','tr')}catch(e){}")
     pg.route("https://czxfvpoatuvqmxboqdtp.supabase.co/**",route)
     pg.goto("http://localhost:8773/?view=home");pg.wait_for_timeout(1200);pg.select_option('#lang','tr');pg.wait_for_timeout(300);pg.click("#wFab")
-    cases={"Merhaba":"Wall-E|Selam|hoş geldiniz","Günaydın":"Günaydın","nasılsın?":"İyiyim|yolunda","İyiyim sen nasılsın":"Sevindim","teşekkürler":"Rica|Ne demek","görüşürüz":"Görüşmek|Hoşça","kimsin sen":"Wall-E","ne yapabilirsin":"önlem kayıtlarını","robot musun":"dil modeli değilim","öğrenebiliyor musun":"öğret","şaka yap":"Espri","tamam":"Başka bir konuda","bravo":"Teşekkür"}
+    cases={"Merhaba":"Merhaba|Selam|Hey","Günaydın":"Günaydın","nasılsın?":"iyiyim|İyiyim|yolunda","İyiyim sen nasılsın":"Sevindim","teşekkürler":"Rica|Ne demek|Estağfurullah","görüşürüz":"Görüşürüz|Görüşmek|Hoşça","kimsin sen":"Wall-E","ne yapabilirsin":"(?i)önlem kayıtlarını","robot musun":"dil modeli de değilim","öğrenebiliyor musun":"öğret","şaka yap":"Espri|espri","tamam":"Tamam|Anlaşıldı|Başka","bravo":"Teşekkür|Sağ ol","yorgunum":"Geçmiş olsun|yorucu|uzun","hava nasıl":"göremiyorum","merhaba nasılsın":"Merhaba|Selam"}
     import re
     for q,pat in cases.items():
         r=ask(pg,q);ok(f"small talk: {q}",re.search(pat,r) is not None)
+    r=ask(pg,"benim adım Ilgın");ok("remembers a name",re.search("Ilgın",r) is not None)
+    r=ask(pg,"saat kaç");ok("tells the time from the device clock",re.search(r"\d\d:\d\d",r) is not None)
     ok("no small-talk message reached the engine",len(edge)==0)
     ok("follow-up chips offered after small talk",pg.locator(".wchip").count()==3)
     for q in ["Çelik fiyatları nasıl","merhaba çelik damping nedir","Türkiye HRC önlemleri","nasıl bir damping marjı uygulanır"]:

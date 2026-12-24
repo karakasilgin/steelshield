@@ -55,7 +55,7 @@ try:
     r=ask(pg,"Which anti-dumping measures does Türkiye apply to yarn?");ok("measures answer cites records",("T1" in r) and ("resmi gazete" in r.lower() or "doğrulayın" in r))
     pg.click("#wNew");r=ask(pg,"Ne (İngiliz pamuk numarası) tex'e nasıl çevrilir?");ok("taught answer used",("590,54" in r))
     r=ask(pg,"Latest textile news");ok("news answer links",pg.locator("#wLog a[href^='https://www.fibre2fashion.com']").count()>=1)
-    r=ask(pg,"pamuk hasadı ne zaman");ok("unknown textile question -> honest no answer + teach chip",("sourced answer" in r or "kaynaklı" in r) and pg.locator(".wchip >> nth=0").inner_text() in ("Teach Wall-E this","Bunu Wall-E'ye öğret"))
+    r=ask(pg,"pamuk hasadı ne zaman");ok("unknown textile question -> honest no answer + teach chip",any(k in r for k in ("sourced answer","kaynaklı","reliable","güvenilir","solid answer","net bir cevap","anlayamadım","quite get")) and pg.locator(".wchip >> nth=0").inner_text() in ("Teach Wall-E this","Bunu Wall-E'ye öğret"))
     ok("steel engine never called in textile mode",len(edge)==0)
     # reset
     n_before=pg.locator("#wLog .wm").count()

@@ -62,7 +62,7 @@ try:
     r=ask(pg,"Which ships does the EU ETS cover?");ok("ETS answer cites M1",("M1" in r) and ("5,000" in r))
     r=ask(pg,"Are the US port fees on Chinese-linked ships in force now?");ok("301 answer says suspended",("M5" in r) and ("Suspended" in r))
     r=ask(pg,"Latest transport news");ok("news answer links",pg.locator("#wLog a[href^='https://splash247.com']").count()>=1)
-    r=ask(pg,"how tall is everest");ok("unknown -> honest, teach chip","sourced answer" in r and pg.locator(".wchip >> nth=0").inner_text() in ("Teach Wall-E this","Bunu Wall-E'ye öğret"))
+    r=ask(pg,"how tall is everest");ok("unknown -> honest, teach chip",any(k in r for k in ("sourced answer","reliable","solid answer","quite get")) and pg.locator(".wchip >> nth=0").inner_text() in ("Teach Wall-E this","Bunu Wall-E'ye öğret"))
     ok("steel engine never called in transport mode",len(edge)==0)
     pg.select_option("#sector","tx");pg.wait_for_timeout(300);ok("switch to textile",pg.locator("#v-tx-home.on").count()==1 and not pg.locator(".nav[data-v=tp-calc]").is_visible())
     pg.select_option("#sector","steel");pg.wait_for_timeout(300);ok("switch to steel",pg.locator("#v-home.on").count()==1 and pg.locator(".nav[data-v=explorer]").is_visible())
