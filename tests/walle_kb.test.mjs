@@ -85,3 +85,16 @@ test("abstains instead of guessing", () => {
 });
 test("compare two jurisdictions", () => { const r = ask("Compare the EU and US steel measures"); assert.ok(r); assert.match(r.reply, /### EU/); assert.match(r.reply, /### US/); });
 test("apostrophe suffixes are ignored", () => { assert.deepEqual(WK.toks("ABD'nin"), WK.toks("ABD")); });
+
+test("new facts: Türkiye HRC country quota, airports, shipping ETS, steel output", () => {
+
+  const q = (t, o = {}) => WK.ask(ix, t, { lang: "en", ...o });
+  const a = q("What is Türkiye's EU quota for hot-rolled coil?");
+  assert.ok(a && /642,295/.test(a.reply), a && a.reply.slice(0, 200));
+  const b = q("How many passengers did Turkish airports handle in 2026?");
+  assert.ok(b && /234,674,455/.test(b.reply), b && b.reply.slice(0, 200));
+  const c = q("Do Turkish ship owners pay EU ETS?");
+  assert.ok(c && /ETS/.test(c.reply));
+  const d = q("Türkiye crude steel production January-November 2026");
+  assert.ok(d && /36\.3/.test(d.reply), d && d.reply.slice(0, 200));
+});
