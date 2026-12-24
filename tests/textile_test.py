@@ -52,7 +52,7 @@ try:
     # wall-e textile
     pg.click("#wFab");pg.wait_for_timeout(200)
     ok("textile greeting and chips",pg.locator(".wchip").count()==4 and "textile" in pg.locator("#wLog").inner_text().lower())
-    r=ask(pg,"Which anti-dumping measures does Türkiye apply to yarn?");ok("measures answer cites records",("T1" in r) and ("check them against" in r.lower() or "doğrulayın" in r))
+    r=ask(pg,"Which anti-dumping measures does Türkiye apply to yarn?");ok("measures answer cites records",("T1" in r) and ("resmi gazete" in r.lower() or "doğrulayın" in r))
     pg.click("#wNew");r=ask(pg,"Ne (İngiliz pamuk numarası) tex'e nasıl çevrilir?");ok("taught answer used",("590,54" in r))
     r=ask(pg,"Latest textile news");ok("news answer links",pg.locator("#wLog a[href^='https://www.fibre2fashion.com']").count()>=1)
     r=ask(pg,"pamuk hasadı ne zaman");ok("unknown textile question -> honest no answer + teach chip",("sourced answer" in r or "kaynaklı" in r) and pg.locator(".wchip >> nth=0").inner_text() in ("Teach Wall-E this","Bunu Wall-E'ye öğret"))
