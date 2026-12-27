@@ -207,6 +207,16 @@
     const nws = top.d.kind === "news" ? "" : "";
     return done(parts.join("\n\n") + nws, picks.map((r) => r.d.id), more.map((r) => titleOf(r.d, L).slice(0, 60)).concat(top.d.sec !== "gen" ? sugFor(top.d.sec).slice(0, 1) : []), { conf: top.cov, kind: top.d.kind, deferSteel: top.d.kind === "steel" || (top.d.kind === "gloss" && top.d.sec === "steel") });
   }
-  const api = { build, ask, norm, toks, calc, brief, rank, CBAM };
+  /* Grounding for the optional in-browser language model: the best matching records as short plain texts.
+     Returns [{id, text}] (at most n, each cut to max characters); empty when nothing matches well. */
+  function context(ix, text, o) {
+    o = o || {}; const L = o.lang === "en" ? "en" : "tr", n = o.n || 4, max = o.max || 650;
+    const rk = rank(ix, text, { sector: o.sector === "hub" ? null : o.sector, kindW: { gloss: 1, xp: 1.1, lib: 0.7, news: 0.5, macro: 0.9 } }).filter((r) => r.sp > 0 && r.cov >= 0.3);
+    if (!rk.length) return [];
+    const top = rk[0].s, out = [];
+    for (const r of rk) { if (out.length >= n || r.s < top * 0.35) break; const t = renderDoc(ix, r.d, L, true).replace(/\n{3,}/g, "\n\n").trim(); out.push({ id: r.d.id, text: t.length > max ? t.slice(0, max) + "…" : t }); }
+    return out;
+  }
+  const api = { build, ask, norm, toks, calc, brief, rank, context, CBAM };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.WK = api;
 })(typeof window !== "undefined" ? window : globalThis);
