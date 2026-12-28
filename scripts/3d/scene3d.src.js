@@ -133,6 +133,14 @@ export function createGlobe(canvas, opt = {}) {
     t0 = performance.now(); dur = ms; name = p; spin = false; start();
     return new Promise((r) => { resolve = r; });
   }
+  let sc = null;
+  // scroll-linked camera: lerp between two pose objects, k in 0..1 (no tween, the page's scroll is the clock)
+  function scrub(A, B, k) {
+    const L = (a, b) => a + (b - a) * k;
+    sc = { z: L(A.z, B.z), px: L(A.px, B.px), py: L(A.py, B.py), pxn: L(A.pxn, B.pxn), pyn: L(A.pyn, B.pyn), face: L(A.face || 0, B.face || 0) };
+    Object.assign(cur, { z: sc.z, px: sc.px, py: sc.py, pxn: sc.pxn, pyn: sc.pyn }); to = null; name = "scrub";
+    if (reduced) { angY = faceY() + 0.55 + (sc.face > 0.5 ? 0 : 0); draw(true); } else start();
+  }
   let asp = 1;
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -163,6 +171,9 @@ export function createGlobe(canvas, opt = {}) {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
       cur.z = from.z + (to.z - from.z) * e; cur.px = from.px + (to.px - from.px) * e; cur.py = from.py + (to.py - from.py) * e; cur.pxn = from.pxn + (to.pxn - from.pxn) * e; cur.pyn = from.pyn + (to.pyn - from.pyn) * e; angY = from.ay + (to.ay - from.ay) * e; angX = from.ax + (to.ax - from.ax) * e;
       if (k >= 1) { const r = resolve; to = null; resolve = null; spin = name !== "dive"; if (r) r(); }
+    } else if (sc) {
+      angY += dt * 0.14 * (1 - sc.face);
+      if (sc.face > 0.01) { angY += (nearest(angY, faceY()) - angY) * 0.07 * sc.face; angX += (faceX - angX) * 0.07 * sc.face; } else angX += (0.5 - angX) * 0.05;
     } else if (spin) angY += dt * 0.14;
     draw();
     if (reduced && !to) { running = false; return; }
@@ -177,7 +188,7 @@ export function createGlobe(canvas, opt = {}) {
   if (!reduced) window.addEventListener("pointermove", onMove, { passive: true });
   draw(true);
   return {
-    goto, setPose, start, stop, resize() { asp = layout(); draw(true); }, draw: () => draw(true),
+    goto, setPose, scrub, start, stop, resize() { asp = layout(); draw(true); }, draw: () => draw(true),
     pose: () => name,
     destroy() { stop(); if (io) io.disconnect(); if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pointermove", onMove); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); }); env.dispose(); pm.dispose(); renderer.dispose(); }
   };

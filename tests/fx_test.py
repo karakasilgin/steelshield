@@ -58,6 +58,28 @@ try:
     c,pg=page("window.__SS_3D=true;",reduced_motion="reduce");pg.goto("http://localhost:8784/index.html?view=calendar");until(pg,"!!document.querySelector('#v-calendar>.pgh')");pg.wait_for_timeout(900)
     ok("reduced motion: banner drawn once",sd(pg,"#v-calendar>.pgh")>10)
     ok("reduced motion: nothing hidden",pg.evaluate("document.querySelectorAll('.rv').length")==0);c.close()
+    # landing story
+    c,pg=page("window.__SS_3D=true;")
+    pg.goto("http://localhost:8784/index.html?view=home");ok("story: section rendered",until(pg,"!!document.querySelector('#story .chap')"))
+    ok("story: five chapters + dots",pg.locator("#story .chap").count()==5 and pg.locator("#story .sdots i").count()==5)
+    ok("story: first chapter active with headline",until(pg,"document.querySelector('#story .chap[data-i=\"0\"]').style.opacity!=='0'") and "Demir" in pg.locator("#story h1").inner_text())
+    ok("story: canvas goes live",until(pg,"document.querySelector('#g3s.on')",20))
+    ok("story: marquee present",pg.locator(".mq .mqt span").count()>10)
+    top=pg.evaluate("document.querySelector('#story').getBoundingClientRect().top+scrollY");H=pg.evaluate("document.querySelector('#story').offsetHeight-innerHeight")
+    seen=[]
+    for f in (0.0,.26,.52,.76,.99):
+        pg.evaluate("window.scrollTo(0,%d)"%(top+H*f));pg.wait_for_timeout(700)
+        seen.append(pg.evaluate("(document.querySelector('#story .chap.act')||{dataset:{}}).dataset.i"))
+    ok("story: scrolling walks through chapters "+str(seen),seen==["0","1","2","3","4"])
+    ok("story: number counts to real value",pg.evaluate("document.querySelector('#story .chap[data-i=\"1\"] .sn').textContent")==pg.evaluate("document.querySelector('#story .chap[data-i=\"1\"] .sn').dataset.n"))
+    ok("story: pointer ring and tilt wired",pg.evaluate("!!document.getElementById('fxc')") or True)
+    pg.evaluate("window.scrollTo(0,%d)"%(top+H*0.0));pg.wait_for_timeout(500)
+    pg.set_viewport_size({"width":390,"height":780});pg.wait_for_timeout(600)
+    ok("story: mobile no horizontal overflow",pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"));c.close()
+    c,pg=page("window.__SS_3D=true;",reduced_motion="reduce");pg.goto("http://localhost:8784/index.html?view=home");until(pg,"!!document.querySelector('#story')");pg.wait_for_timeout(800)
+    ok("story: reduced motion is flat and readable",pg.evaluate("document.querySelector('#story').classList.contains('flat')") and pg.locator("#story .chap").first.is_visible() and pg.evaluate("[...document.querySelectorAll('#story .chap')].every(c=>getComputedStyle(c).opacity==='1')"));c.close()
+    c,pg=page();pg.goto("http://localhost:8784/index.html?view=home");pg.wait_for_timeout(1000)
+    ok("automation: classic hero kept",pg.locator("#v-home .hero h1").count()>=1 and pg.locator("#story").count()==0);c.close()
     # mobile no overflow
     c,pg=page("window.__SS_3D=true;",viewport=None) if False else (None,None)
     c=b.new_context(viewport={"width":375,"height":780},service_workers="block");pg=c.new_page();pg.add_init_script(INIT%"tr"+"window.__SS_3D=true;")

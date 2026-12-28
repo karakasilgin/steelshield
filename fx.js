@@ -114,20 +114,43 @@ function page(v){if(AUTO)return;if(page.v!==v){page.v=v;lastPage=performance.now
 /* ---------------- reveal / count-up / spotlight / progress ---------------- */
 const REV=".view.on .card,.view.on .kpi,.view.on .ncard,.view.on .nlead,.view.on .hstats>*,.view.on .feat";
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add("in");rio.unobserve(e.target);cnt(e.target)}}),{rootMargin:"0px 0px -6% 0px",threshold:.05});
+function rdy(e){setTimeout(()=>e.classList.add('rdy'),1100)}
 function cnt(el){if(reduced())return;el.querySelectorAll(".v,.big,b").forEach(n=>{if(n.__c||n.children.length)return;const m=/^(\D*)(\d{1,3}(?:[.,]\d{3})+|\d+)(\D*)$/.exec(n.textContent.trim());if(!m)return;const sep=/[.,]/.exec(m[2]),raw=+m[2].replace(/[.,]/g,"");if(!raw||raw>1e9)return;n.__c=1;
   const t0=performance.now(),D=900;const fmt=v=>{let s=String(Math.round(v));if(sep)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,sep[0]);return m[1]+s+m[3]};
   const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-q,3);n.textContent=fmt(raw*e);if(q<1)requestAnimationFrame(st);else n.textContent=m[1]+m[2]+m[3]};st()})}
 let scanT=0,lastPage=0;const pend=new Set();let sw=0;
-function sweep(){sw=0;pend.forEach(e=>{if(!e.isConnected||e.classList.contains('in')){pend.delete(e);return}if(e.getBoundingClientRect().top<innerHeight*.94){e.classList.add('in');rio.unobserve(e);pend.delete(e);cnt(e)}})}
+function sweep(){sw=0;pend.forEach(e=>{if(!e.isConnected||e.classList.contains('in')){pend.delete(e);return}if(e.getBoundingClientRect().top<innerHeight*.94){e.classList.add('in');rdy(e);rio.unobserve(e);pend.delete(e);cnt(e)}})}
 function scan(){scanT=0;if(AUTO)return;const els=document.querySelectorAll(REV);let n=0;els.forEach(e=>{if(e.__rv)return;e.__rv=1;if(reduced()){return}const r=e.getBoundingClientRect(),inView=r.top<innerHeight*.98&&r.bottom>0;if(inView&&performance.now()-lastPage>1600)return;e.classList.add("rv");e.style.setProperty("--d",Math.min(n++,8)*55+"ms");
-  if(inView){requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.add("in");cnt(e)}))}else{rio.observe(e);pend.add(e)}})}
+  if(inView){requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.add("in");rdy(e);cnt(e)}))}else{rio.observe(e);pend.add(e)}})}
 function queueScan(){if(!scanT)scanT=setTimeout(scan,60)}
 function progress(){const b=document.getElementById("fxp");if(!b)return;const h=document.documentElement,max=h.scrollHeight-innerHeight;b.style.transform="scaleX("+(max>0?Math.min(1,scrollY/max):0)+")"}
+
+
+/* ---------------- magnetic buttons, cursor ring, 3D tilt, marquee skew ---------------- */
+const TILT=".feats .card,.steps .card,.hstats .card,.kpis .card,.kpis .kpi,.ncard,.nlead,.hubc";
+function extras(){if(!matchMedia("(pointer:fine)").matches)return;
+  const ring=document.createElement("div");ring.id="fxc";document.body.appendChild(ring);let rx=-50,ry=-50,tx=-50,ty=-50,big=0,raf2=0;
+  const mv=()=>{raf2=0;rx+=(tx-rx)*.22;ry+=(ty-ry)*.22;ring.style.transform="translate3d("+rx+"px,"+ry+"px,0) scale("+(big?1.9:1)+")";if(Math.abs(tx-rx)+Math.abs(ty-ry)>.4)raf2=requestAnimationFrame(mv)};
+  let mag=null;
+  document.addEventListener("pointermove",e=>{tx=e.clientX-9;ty=e.clientY-9;ring.classList.add("on");if(!raf2)raf2=requestAnimationFrame(mv);
+    const t=e.target.closest&&e.target.closest("button,a,.btn,select,summary,.hubc,.kpi");big=t?1:0;ring.classList.toggle("h",!!t);
+    if(reduced())return;
+    const b=e.target.closest&&e.target.closest(".btn,.cta button,.p,.s");
+    if(mag&&mag!==b){mag.style.transform="";mag=null}
+    if(b&&!b.closest(".story.flat")){const r=b.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;b.style.transform="translate("+(dx*10).toFixed(1)+"px,"+(dy*8).toFixed(1)+"px)";mag=b}
+    const c=e.target.closest&&e.target.closest(TILT);
+    if(tl&&tl!==c){tl.style.transform="";tl=null}
+    if(c&&!c.classList.contains("rv")||c&&c.classList.contains("rdy")){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(900px) rotateX("+(-py*6).toFixed(2)+"deg) rotateY("+(px*7).toFixed(2)+"deg) translateZ(0)";tl=c}},{passive:true});
+  let tl=null;
+  document.addEventListener("pointerleave",()=>{ring.classList.remove("on")});
+  document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(TILT);if(c&&!c.contains(e.relatedTarget)){c.style.transform=""}const b=e.target.closest&&e.target.closest(".btn,.cta button,.p,.s");if(b&&!b.contains(e.relatedTarget))b.style.transform=""});
+  let ly=scrollY,sk=0;addEventListener("scroll",()=>{const v=scrollY-ly;ly=scrollY;sk=Math.max(-8,Math.min(8,v*.12));document.documentElement.style.setProperty("--sk",sk+"deg")},{passive:true});
+  setInterval(()=>{const c=parseFloat(document.documentElement.style.getPropertyValue("--sk"))||0;if(Math.abs(c)>.05)document.documentElement.style.setProperty("--sk",c*.8+"deg")},60)}
 
 function start(){if(AUTO)return;document.documentElement.classList.add("fx");
   const b=document.createElement("div");b.id="fxp";document.body.appendChild(b);addEventListener("scroll",()=>{progress();if(!sw&&pend.size)sw=requestAnimationFrame(sweep)},{passive:true});
   document.addEventListener("pointermove",e=>{if(reduced())return;const c=e.target.closest&&e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
-  new MutationObserver(queueScan).observe(document.querySelector("main")||document.body,{childList:true,subtree:true});queueScan();const on=document.querySelector('.view.on');if(on)page(on.id.slice(2))}
+  new MutationObserver(queueScan).observe(document.querySelector("main")||document.body,{childList:true,subtree:true});queueScan();if(!reduced())extras();const on=document.querySelector('.view.on');if(on)page(on.id.slice(2))}
 window.FX={page,scan:queueScan,on:!AUTO};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
