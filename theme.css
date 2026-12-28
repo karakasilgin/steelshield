@@ -339,3 +339,17 @@ header.top{border-bottom:2px solid var(--secc,transparent)}
 .wllm{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
 .wllm[hidden]{display:none}.wllm small{color:var(--mute);font-size:12px;line-height:1.45}.wllm .wtb{display:flex;gap:8px;flex-wrap:wrap}
 .wllm progress{width:100%;height:8px;accent-color:var(--brand)}.wic.on{color:var(--brand)}
+
+/* 3D: hub hero, sign-in intro, view and card motion */
+.hubhero{position:relative;overflow:hidden;border-radius:22px;min-height:250px;display:flex;align-items:center;margin-bottom:20px;color:#E8EDF3;background:radial-gradient(120% 150% at 78% 40%,#10355d 0,#08131f 62%,#060d17 100%);box-shadow:var(--shadow)}
+.hubhero canvas{position:absolute;right:0;top:0;width:60%;height:100%;display:block;opacity:0;transition:opacity .9s ease}.hubhero canvas.on{opacity:1}
+.hubhero .hh{position:relative;z-index:1;padding:30px 34px;max-width:560px}.hubhero .hd{margin:0}.hubhero .hd h2{font:800 clamp(24px,3vw,34px)/1.1 var(--sans);letter-spacing:-.03em;color:#fff;margin:0 0 8px}.hubhero .hd small{color:#B7C4D3;font-size:14px;line-height:1.5;display:block}
+@media(max-width:760px){.hubhero{min-height:260px;align-items:flex-end}.hubhero canvas{width:100%;opacity:0}.hubhero canvas.on{opacity:.55}.hubhero .hh{padding:20px 18px;text-shadow:0 1px 14px rgba(5,11,20,.9)}}
+#introv{display:none;position:fixed;inset:0;z-index:300;background:radial-gradient(120% 90% at 50% 45%,#0d2a47 0,#07111f 55%,#050b14 100%);opacity:1;transition:opacity .6s ease}
+html.intro #introv{display:block}#introv.out{opacity:0}#introv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}#introv canvas.on{opacity:1}
+html.intro body>:not(#introv){visibility:hidden}
+.hubc{transition:transform .18s ease,border-color .15s,box-shadow .2s;transform-style:preserve-3d;will-change:transform}
+.hubc:hover,.hubc:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px);box-shadow:0 18px 40px rgba(8,19,31,.18)}
+@keyframes vin{from{opacity:0;transform:perspective(1200px) rotateX(6deg) translateY(16px)}to{opacity:1;transform:none}}
+.view.on{animation:vin .5s cubic-bezier(.2,.7,.2,1) backwards}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}.hubc,.hubc:hover,.hubc:focus-visible{transition:none;transform:none}#introv,.hubhero canvas{transition:none}}

@@ -3,17 +3,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://czxfvpoatuvqmxboqdtp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>:root{--cob:#0F6F6A;--bg:#F4F6F8;--card:#fff;--ink:#0F1B2D;--mute:#5B6B7F;--line:#E1E6EC;--err:#B42318}@media(prefers-color-scheme:dark){:root{--bg:#0E141B;--card:#151D26;--ink:#E8EDF3;--mute:#9AA7B6;--line:#232D39;--err:#FDA29B}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
-.w{width:100%;max-width:420px}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.bar a{color:var(--mute);text-decoration:none;font-size:14px}
-.lg button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:5px 10px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}.lg button.on{background:var(--cob);border-color:var(--cob);color:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 24px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 20% 30%,#0d2a47 0,#07111f 55%,#050b14 100%);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+#g3{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}#g3.on{opacity:1}
+.split{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,460px);align-items:center;gap:24px;padding:20px 40px 20px 20px;max-width:1500px;margin:0 auto}
+.stage{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:20px 8px 28px 24px;color:#E8EDF3;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em}.brand svg{width:26px;height:26px;color:#2dd4bf}
+.pitch h2{text-shadow:0 2px 22px rgba(5,11,20,.95),0 0 3px rgba(5,11,20,.8);font:800 clamp(26px,3.4vw,42px)/1.08 Manrope,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 10px;max-width:15ch}.pitch p{text-shadow:0 1px 14px rgba(5,11,20,.95);margin:0 0 14px;max-width:44ch;color:#B7C4D3;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.05);backdrop-filter:blur(6px)}.chips i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.col{width:100%;max-width:440px;justify-self:center;transition:opacity .5s ease,transform .7s cubic-bezier(.4,0,.2,1)}
+body.diving .col,body.diving .stage{opacity:0;transform:translateY(14px) scale(.97)}body.diving .stage{transition:opacity .5s ease}
+.veil{position:fixed;inset:0;z-index:5;background:#050b14;opacity:0;pointer-events:none;transition:opacity .45s ease}body.veil .veil{opacity:1}
+@media(max-width:900px){.split{grid-template-columns:1fr;padding:14px 16px 24px;gap:0;align-items:start}.stage{padding:8px 4px 0;min-height:36vh}.pitch p,.chips{display:none}.pitch h2{font-size:26px;max-width:none}.col{max-width:460px;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#g3,.col,.veil{transition:none}}
+.w{width:100%}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.bar a{color:#C5D1DE;text-decoration:none;font-size:14px}
+.lg button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#E8EDF3;padding:5px 10px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}.lg button.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 h1{font:800 26px/1.15 Manrope,system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.02em}.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--ink);padding:9px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--cob);color:#fff}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit}input:focus-visible,button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
 .go{width:100%;min-height:44px;margin-top:18px;border:0;border-radius:9px;background:var(--cob);color:#fff;font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.6;cursor:wait}
-.msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--err)}.msg.ok{color:var(--cob)}.hint{font-size:12px;color:var(--mute);margin-top:6px}.foot{margin-top:16px;font-size:12px;color:var(--mute);text-align:center}.foot a{color:var(--mute)}
+.msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--err)}.msg.ok{color:var(--cob)}.hint{font-size:12px;color:var(--mute);margin-top:6px}.foot{margin-top:16px;font-size:12px;color:#9FB0C3;text-align:center}.foot a{color:#B9C7D6}
 .opt{font-weight:400;color:var(--mute)}.hide{display:none}</style></head><body>
-<div class="w"><div class="bar"><a href="./" data-t="back">← TradeShield</a><div class="lg"><button type="button" data-l="en">EN</button> <button type="button" data-l="tr">TR</button></div></div>
+<canvas id="g3" aria-hidden="true"></canvas><div class="veil"></div>
+<main class="split"><aside class="stage" aria-hidden="false"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.400 7.800 8 9 4.600-1.200 8-4.500 8-9V6z"/><path d="m8.500 12 2.500 2.500L15.500 10"/></svg><span>TradeShield</span></div><div class="pitch"><h2 data-t="pitch">One view of trade rules for steel, textile and transport.</h2><p data-t="pitchp">Measures, quotas and carbon rules that reach Türkiye, with sources, news and calculators.</p><div class="chips"><span><i style="background:#ffb020"></i><b data-t="c1">Türkiye</b></span><span><i style="background:#7fb0ff"></i><b data-t="c2">EU markets</b></span><span><i style="background:#2dd4bf"></i><b data-t="c3">Trade flows</b></span></div></div></aside>
+<div class="col"><div class="w"><div class="bar"><a href="./" data-t="back">← TradeShield</a><div class="lg"><button type="button" data-l="en">EN</button> <button type="button" data-l="tr">TR</button></div></div>
 <div class="card"><h1 data-t="h1">Welcome to TradeShield</h1><p class="sub" data-t="sub">Sign in to keep your watchlist rules on every device and get alerts.</p>
 <div class="tabs" role="tablist"><button type="button" id="tIn" role="tab" data-t="tin">Sign in</button><button type="button" id="tUp" role="tab" data-t="tup">Create account</button></div>
 <form id="f" novalidate>
@@ -23,13 +36,13 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input{width
 <label for="p" data-t="pw">Password</label><input id="p" type="password" autocomplete="current-password" maxlength="72" required>
 <div class="hint hide" id="pwHint" data-t="pwh">At least 8 characters with letters and numbers (or 12+ characters).</div>
 <button class="go" id="go" type="submit" data-t="tin">Sign in</button><p class="msg" id="msg" role="status" aria-live="polite"></p></form></div>
-<p class="foot"><span data-t="priv">Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.</span> <a href="legal.html#privacy" data-t="pl">Privacy</a></p></div>
+<p class="foot"><span data-t="priv">Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.</span> <a href="legal.html#privacy" data-t="pl">Privacy</a></p></div></div></main>
 <script>
 const SB="https://czxfvpoatuvqmxboqdtp.supabase.co",SBK="sb_publishable_NbE8hdfiX60xTUIuxVjx3g_olTKUwy0";
-const T={en:{back:"← TradeShield",h1:"Welcome to TradeShield",sub:"Sign in to keep your watchlist rules on every device and get alerts.",subUp:"Create a free account. Your watchlist rules and alerts are saved to it.",tin:"Sign in",tup:"Create account",name:"Name",company:"Company",opt:"(optional)",opt2:"(optional)",email:"Email",pw:"Password",pwh:"At least 8 characters with letters and numbers (or 12+ characters).",priv:"Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.",pl:"Privacy",
+const T={en:{pitch:"One view of trade rules for steel, textile and transport.",pitchp:"Measures, quotas and carbon rules that reach Türkiye, with sources, news and calculators.",c1:"Türkiye",c2:"EU markets",c3:"Trade flows",back:"← TradeShield",h1:"Welcome to TradeShield",sub:"Sign in to keep your watchlist rules on every device and get alerts.",subUp:"Create a free account. Your watchlist rules and alerts are saved to it.",tin:"Sign in",tup:"Create account",name:"Name",company:"Company",opt:"(optional)",opt2:"(optional)",email:"Email",pw:"Password",pwh:"At least 8 characters with letters and numbers (or 12+ characters).",priv:"Your account data is stored in TradeShield's Supabase database. Passwords are never stored in readable form.",pl:"Privacy",
  e_mail:"Enter a valid email address.",e_pw:"Enter your password.",ok:"Signed in. Redirecting…",
  invalid_credentials:"Wrong email or password.",bad_email:"Enter a valid email address.",weak_password:"Password must be at least 8 characters and contain letters and numbers (or be 12+ characters).",bad_password:"Password is too long (max 72 characters).",email_taken:"An account with this email already exists. Try signing in.",rate_limited:"Too many sign-up attempts from this network. Try again later.",unavailable:"The account service is unavailable right now. Try again shortly.",too_large:"Request too large.",bad_json:"Request could not be read."},
-tr:{back:"← TradeShield",h1:"TradeShield'e hoş geldiniz",sub:"İzleme kurallarınızı her cihazda saklamak ve uyarı almak için giriş yapın.",subUp:"Ücretsiz hesap oluşturun. İzleme kurallarınız ve uyarılarınız hesabınızda saklanır.",tin:"Giriş yap",tup:"Hesap oluştur",name:"Ad",company:"Şirket",opt:"(isteğe bağlı)",opt2:"(isteğe bağlı)",email:"E-posta",pw:"Şifre",pwh:"En az 8 karakter, harf ve rakam içermeli (veya 12+ karakter).",priv:"Hesap verileriniz TradeShield'in Supabase veritabanında tutulur. Şifreler okunabilir biçimde saklanmaz.",pl:"Gizlilik",
+tr:{pitch:"Çelik, tekstil ve ulaşımda ticaret kurallarına tek bakış.",pitchp:"Türkiye'ye ulaşan önlemler, kotalar ve karbon kuralları; kaynakları, haberleri ve hesaplayıcılarıyla.",c1:"Türkiye",c2:"AB pazarları",c3:"Ticaret akışları",back:"← TradeShield",h1:"TradeShield'e hoş geldiniz",sub:"İzleme kurallarınızı her cihazda saklamak ve uyarı almak için giriş yapın.",subUp:"Ücretsiz hesap oluşturun. İzleme kurallarınız ve uyarılarınız hesabınızda saklanır.",tin:"Giriş yap",tup:"Hesap oluştur",name:"Ad",company:"Şirket",opt:"(isteğe bağlı)",opt2:"(isteğe bağlı)",email:"E-posta",pw:"Şifre",pwh:"En az 8 karakter, harf ve rakam içermeli (veya 12+ karakter).",priv:"Hesap verileriniz TradeShield'in Supabase veritabanında tutulur. Şifreler okunabilir biçimde saklanmaz.",pl:"Gizlilik",
  e_mail:"Geçerli bir e-posta adresi girin.",e_pw:"Şifrenizi girin.",ok:"Giriş yapıldı. Yönlendiriliyorsunuz…",
  invalid_credentials:"E-posta veya şifre hatalı.",bad_email:"Geçerli bir e-posta adresi girin.",weak_password:"Şifre en az 8 karakter olmalı ve harf ile rakam içermeli (veya 12+ karakter).",bad_password:"Şifre çok uzun (en fazla 72 karakter).",email_taken:"Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.",rate_limited:"Bu ağdan çok fazla kayıt denemesi yapıldı. Daha sonra tekrar deneyin.",unavailable:"Hesap servisi şu an kullanılamıyor. Biraz sonra tekrar deneyin.",too_large:"İstek çok büyük.",bad_json:"İstek okunamadı."}};
 const $=s=>document.querySelector(s);let LG="en",MODE="in";
@@ -55,8 +68,14 @@ document.querySelectorAll(".lg button").forEach(b=>b.onclick=()=>{LG=b.dataset.l
 $("#f").addEventListener("submit",async ev=>{ev.preventDefault();const t=T[LG],em=$("#e").value.trim(),pw=$("#p").value;
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say(t.e_mail);if(!pw)return say(t.e_pw);
  const b=$("#go");b.disabled=true;say("");
- try{if(MODE==="up")await register(em,pw,$("#n").value.trim(),$("#c").value.trim());await pwLogin(em,pw);say(t.ok,true);setTimeout(()=>{location.href=nextUrl()},600)}
+ try{if(MODE==="up")await register(em,pw,$("#n").value.trim(),$("#c").value.trim());await pwLogin(em,pw);say(t.ok,true);await enter()}
  catch(x){b.disabled=false;say(x.message)}});
 try{const a=JSON.parse(localStorage.getItem("ss2_auth")||"null");if(a&&a.refresh_token&&!q.get("relogin"))location.replace(nextUrl())}catch(e){}
-render();
+/* 3D hero: loaded after the form is usable; skipped for automated browsers (unless window.__SS_3D), without WebGL, or when it fails */
+let G=null;const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function init3d(){if(navigator.webdriver&&!window.__SS_3D)return;try{const m=await import("./scene3d.js");if(!m.webglOk())return;G=m.createGlobe($("#g3"),{theme:"dark",reduced:RM,pose:"login"});$("#g3").classList.add("on");if(!RM)G.start()}catch(e){G=null}}
+async function enter(){try{sessionStorage.setItem("ss2_intro",G&&!RM?"1":"")}catch(e){}
+ if(G&&!RM){document.body.classList.add("diving");G.start();await G.goto("dive",1300);document.body.classList.add("veil");await new Promise(r=>setTimeout(r,380))}else await new Promise(r=>setTimeout(r,500));
+ location.href=nextUrl()}
+render();setTimeout(init3d,60);
 </script></body></html>

@@ -18,6 +18,7 @@
 <meta name="robots" content="index,follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://czxfvpoatuvqmxboqdtp.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script>try{if(sessionStorage.getItem("ss2_intro")==="1"&&!(navigator.webdriver&&!window.__SS_3D)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.className+=" intro";setTimeout(function(){document.documentElement.classList.remove("intro")},7000)}}catch(e){}</script>
 <script>(function(){try{if(window.__SS_NOGATE||location.hash.indexOf("access_token=")>=0)return;var a=JSON.parse(localStorage.getItem("ss2_auth")||"null");if(a&&a.refresh_token)return}catch(e){}location.replace("login.html?next="+encodeURIComponent("./"+location.search+location.hash))})()</script>
 <noscript><style>.noscript{display:block!important}</style></noscript>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -207,6 +208,7 @@ summary{min-height:44px;align-items:center}
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<div id="introv" aria-hidden="true"><canvas id="g3i"></canvas></div>
 <div class="noscript" style="display:none;padding:24px;font:16px system-ui">TradeShield needs JavaScript to run. / TradeShield çalışmak için JavaScript gerektirir.</div>
 <div class="app">
 <nav class="rail" id="rail" aria-label="Main">
@@ -247,7 +249,7 @@ summary{min-height:44px;align-items:center}
 </header>
 <div class="ticker" id="ticker" hidden role="region" aria-label="Latest headlines"><div class="lb"><i></i><span>Latest</span></div><div class="vp"><div class="tr" id="tkTrack"></div></div></div>
 <main>
-<section class="view" id="v-hub"><div class="hub" id="hub"></div></section>
+<section class="view" id="v-hub"><div class="hubhero" id="hubHero"><canvas id="g3h" aria-hidden="true"></canvas><div class="hh" id="hubHeroT"></div></div><div class="hub" id="hub"></div></section>
 <section class="view" id="v-library"><div id="lib"></div></section>
 <section class="view" id="v-xp"><div id="xp"></div></section>
 <section class="view" id="v-home"><div class="home" id="home"></div></section>
@@ -1188,13 +1190,12 @@ const xpOf=s=>(window.XP_DATA||[]).filter(x=>x.sec===s);
 function rHub(){const act=D.filter(m=>m.st!=="EXPIRED").length,lib=libAll().length;
   const card=(k,hc,t,d,st)=>`<button class="hubc" type="button" data-pick="${k}" style="--hc:${hc}">${HUB_IC[k]}<b>${esc(t)}</b><span class="note">${esc(d)}</span><span class="st">${st.map(([n,l])=>`<span><b>${esc(String(n))}</b> ${esc(l)}</span>`).join("")}</span><span class="go">${esc(tt("Open this sector","Bu sektörü aç"))} →</span></button>`;
   const mac=(window.XP_MACRO||[]).map(m=>`<div class="card"><div class="note">${esc(m.b)} · ${esc(LG==="tr"?m.tr:m.en)}</div>${m.v.map(([a,b,c])=>`<div class="mrow"><span>${esc(LG==="tr"?b:a)}</span><b>${esc(c)}</b></div>`).join("")}<p class="note"><a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">${esc(m.n)}</a></p></div>`).join("");
-  $("#hub").innerHTML=`<div class="hd"><h2>${esc(tt("Choose a sector","Bir sektör seçin"))}</h2><small>${esc(tt("Everything you open next is limited to that sector: news, measures, calculators, Türkiye exposure and Wall-E. Switch any time with the selector at the top.","Sonra açtığınız her şey o sektörle sınırlıdır: haberler, önlemler, hesaplayıcılar, Türkiye etkilenimi ve Wall-E. Üstteki seçiciyle istediğiniz an değiştirebilirsiniz."))}</small></div>
-  <div class="hubg">${card("steel","#3B6FD4",tt("Iron & steel","Demir çelik"),tt("Anti-dumping, safeguard quotas, CBAM and Section 232, with the measures explorer and landed-cost simulator.","Damping, korunma kotaları, SKDM ve Section 232; önlem tarayıcısı ve maliyet simülatörü."),[[act,tt("active measures","aktif önlem")],[(NEWS.items||[]).length,tt("headlines","haber")],[xpOf("steel").length,tt("Türkiye exposure records","Türkiye etkilenim kaydı")]])}
+  $("#hubHeroT").innerHTML=`<div class="hd"><h2>${esc(tt("Choose a sector","Bir sektör seçin"))}</h2><small>${esc(tt("Everything you open next is limited to that sector: news, measures, calculators, Türkiye exposure and Wall-E. Switch any time with the selector at the top.","Sonra açtığınız her şey o sektörle sınırlıdır: haberler, önlemler, hesaplayıcılar, Türkiye etkilenimi ve Wall-E. Üstteki seçiciyle istediğiniz an değiştirebilirsiniz."))}</small></div>`;$("#hub").innerHTML=`<div class="hubg">${card("steel","#3B6FD4",tt("Iron & steel","Demir çelik"),tt("Anti-dumping, safeguard quotas, CBAM and Section 232, with the measures explorer and landed-cost simulator.","Damping, korunma kotaları, SKDM ve Section 232; önlem tarayıcısı ve maliyet simülatörü."),[[act,tt("active measures","aktif önlem")],[(NEWS.items||[]).length,tt("headlines","haber")],[xpOf("steel").length,tt("Türkiye exposure records","Türkiye etkilenim kaydı")]])}
   ${card("tx","#C2410C",tt("Textile and apparel","Tekstil ve hazır giyim"),tt("Türkiye measures on yarn and fabric, US and EU rules that reach Turkish exporters, and textile calculators.","İplik ve kumaşta Türkiye önlemleri, Türk ihracatçıya ulaşan ABD ve AB kuralları, tekstil hesaplayıcıları."),[[TXD().length,tt("measures","önlem")],[(NEWS_TX.items||[]).length,tt("headlines","haber")],[xpOf("tx").length,tt("Türkiye exposure records","Türkiye etkilenim kaydı")]])}
   ${card("tp","#0E7490",tt("Transport: rail, sea, air","Ulaşım: demiryolu, deniz, hava"),tt("Shipping carbon rules, port fees, foreign-subsidy cases, aviation fuel rules, with voyage and fuel calculators.","Denizcilik karbon kuralları, liman ücretleri, yabancı sübvansiyon davaları, havacılık yakıt kuralları; sefer ve yakıt hesaplayıcıları."),[[TPD().length,tt("measures","önlem")],[(NEWS_TP.items||[]).length,tt("headlines","haber")],[xpOf("tp").length,tt("Türkiye exposure records","Türkiye etkilenim kaydı")]])}</div>
   <div class="qlinks"><button class="qlink" data-v="library"><b>${esc(tt("Reports library","Rapor kütüphanesi"))}</b><small>${esc(tt("OECD, IMF, WTO, World Bank and more: "+lib+" titles","OECD, IMF, DTÖ, Dünya Bankası ve dahası: "+lib+" başlık"))}</small></button><button class="qlink" data-act="walle"><b>Wall-E</b><small>${esc(tt("Ask in plain words","Sorunuzu doğal dille yazın"))}</small></button></div>
   <div class="hd" style="margin-top:8px"><h2 style="font-size:18px">${esc(tt("What the big forecasters say about Türkiye","Büyük kuruluşlar Türkiye için ne diyor"))}</h2><small>${esc(tt("Figures as published or reported; each links to its source.","Rakamlar yayımlandığı ya da bildirildiği gibidir; her biri kaynağına bağlanır."))}</small></div>
-  <div class="g3">${mac}</div>`}
+  <div class="g3">${mac}</div>`;hub3d()}
 $("#hub").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(b){S.sector=b.dataset.pick;applySector(true)}});
 /* ---------- reports library ---------- */
 async function loadLib(){try{const r=await fetch("library.json?ts="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.items)){j.items=j.items.filter(x=>x&&x.t&&okU(x.u)&&x.b&&!libStale(x.t));LIB=j}}}catch(e){}if(S.view==="library")rLib();if(S.view==="hub")rHub()}
@@ -1252,6 +1253,21 @@ async function newsRefresh(b){const t0=b.textContent;b.disabled=true;b.textConte
 document.addEventListener("click",e=>{const b=e.target.closest("[data-refresh]");if(b)newsRefresh(b)});
 
 
+
+/* ---------- 3D: sign-in intro and the hub hero (scene3d.js, loaded on demand) ---------- */
+const G3={mod:null,hero:null};
+const g3ok=()=>!(navigator.webdriver&&!window.__SS_3D);
+const RMOT=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function g3load(){if(G3.mod)return G3.mod;try{const m=await import("./scene3d.js");if(!m.webglOk())return null;G3.mod=m;return m}catch(e){return null}}
+async function hub3d(){if(G3.hero||!g3ok())return;if(document.documentElement.classList.contains("intro")){setTimeout(hub3d,700);return}
+  const m=await g3load(),c=$("#g3h");if(!m||!c||G3.hero)return;try{G3.hero=m.createGlobe(c,{theme:"dark",reduced:RMOT(),pose:"hub"});c.classList.add("on");if(!RMOT())G3.hero.start()}catch(e){G3.hero=null}}
+async function intro(){const el=$("#introv"),root=document.documentElement;try{sessionStorage.removeItem("ss2_intro")}catch(e){}
+  if(!root.classList.contains("intro"))return;const done=()=>{root.classList.remove("intro");el.classList.remove("out")};
+  const m=await g3load();if(!m){done();return}let g;try{g=m.createGlobe($("#g3i"),{theme:"dark",pose:"dive"})}catch(e){done();return}
+  $("#g3i").classList.add("on");g.start();await new Promise(r=>setTimeout(r,260));await g.goto("app",1700);
+  el.classList.add("out");setTimeout(()=>{try{g.destroy()}catch(e){}done()},700)}
+$("#hub").addEventListener("pointermove",e=>{const c=e.target.closest(".hubc");if(!c||RMOT())return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.setProperty("--rx",(-y*7).toFixed(2)+"deg");c.style.setProperty("--ry",(x*9).toFixed(2)+"deg")});
+$("#hub").addEventListener("pointerout",e=>{const c=e.target.closest(".hubc");if(c){c.style.removeProperty("--rx");c.style.removeProperty("--ry")}});
 /* ---------- Wall-E advanced mode: optional in-browser language model (walle-llm.js) ---------- */
 const WL_ON=()=>!!(window.WL&&WL.state().s==="ready");
 async function wLlmGen(text,stream){if(!WL_ON())return null;let ctx=[];try{const ix=wkbIx();if(ix&&window.WK)ctx=WK.context(ix,text,{lang:LG,sector:S.sector,n:4})}catch(e){}
@@ -1421,7 +1437,7 @@ function wTpAnswer(text){const n=SM_NORM(text),has=re=>re.test(n);
   if(ids.size){const hit=TPD().filter(m=>ids.has(m.id));return{reply:hit.slice(0,4).map(m=>`**${m.id} · ${LG==="tr"?m.pt:m.pn}**\n- ${tt("Status","Durum")}: ${TX_ST[m.st][LG==="tr"?1:0]}${m.eff?" ("+m.eff+")":""}\n- ${tt("Applied by","Uygulayan")}: ${tpImp(m)}\n${m.rate?"- "+tt("Rate","Oran")+": "+m.rate+"\n":""}- ${LG==="tr"?m.sumTr:m.sum}\n- ${tpVer(m)} · ${tt("Source","Kaynak")}: [${m.srcs[0].n}](${m.srcs[0].u})`).join("\n\n")+(hit.length>4?tt("\n\n_"+(hit.length-4)+" more records are on the Measures page._","\n\n_"+(hit.length-4)+" kayıt daha Önlemler sayfasında._"):"")+caveat,sug:[tt("Latest transport news","Son ulaşım haberleri")]}}
   if(has(/hesap|calcul|maliyet|cost|co2/))return{reply:tt("The Calculators page has EU ETS allowances for ships, voyage cost, rail traction energy, aviation fuel with SAF and the ReFuelEU minimum, and an import landed-cost calculator.","Hesaplayıcılar sayfasında gemiler için AB ETS tahsisatı, sefer maliyeti, demiryolu çekiş enerjisi, SAF'lı havacılık yakıtı ve ReFuelEU asgarisi ile ithalat maliyeti hesaplayıcısı var."),sug:[tt("Latest transport news","Son ulaşım haberleri")]};
   return null}
-readURL();initSector();lastBadge();badge();go(S.view);initLang();countdown();setInterval(countdown,1000);setInterval(lastBadge,30000);
+readURL();initSector();lastBadge();badge();go(S.view);initLang();countdown();setInterval(countdown,1000);setInterval(lastBadge,30000);intro();
 }
 </script>
 <script>
