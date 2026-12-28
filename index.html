@@ -451,6 +451,7 @@ summary{min-height:44px;align-items:center}
 <script src="walle-glossary.js"></script>
 <script src="walle-glossary-extra.js"></script>
 <script src="walle-chat.js"></script>
+<script src="fx.js" defer></script>
 <script src="walle-llm.js"></script>
 <script src="walle-kb.js"></script>
 <script src="i18n.js"></script>
@@ -493,7 +494,7 @@ function writeURL(){try{const p=new URLSearchParams();p.set("view",S.view);for(c
 
 /* ---------- navigation ---------- */
 function go(v){const vs=viewSector(v);if(vs&&vs!==S.sector){S.sector=vs;applySector(false)}if(v==="xp"&&isHub())v="hub";S.view=v;$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));$$(".nav[data-v],.tabbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);writeURL();render()}
-function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe,news:()=>{try{rNews()}catch(e){}},calendar:rCalendar,countries:rCountries,reports:rReports,"tx-home":rTxHome,"tx-news":rTxNews,"tx-calc":rTxCalc,"tx-measures":rTxMeas,"tp-home":rTpHome,"tp-news":rTpNews,"tp-calc":rTpCalc,"tp-measures":rTpMeas,hub:rHub,library:rLib,xp:rXp})[S.view]()}
+function render(){({home:rHome,overview:rOverview,explorer:rExplorer,simulator:rSim,alerts:rAlerts,pipeline:rPipe,news:()=>{try{rNews()}catch(e){}},calendar:rCalendar,countries:rCountries,reports:rReports,"tx-home":rTxHome,"tx-news":rTxNews,"tx-calc":rTxCalc,"tx-measures":rTxMeas,"tp-home":rTpHome,"tp-news":rTpNews,"tp-calc":rTpCalc,"tp-measures":rTpMeas,hub:rHub,library:rLib,xp:rXp})[S.view]();try{window.FX&&FX.page(S.view)}catch(e){}}
 
 
 /* ---------- landing ---------- */
@@ -1163,7 +1164,7 @@ $("#cpSel").addEventListener("change",e=>{S.cp=e.target.value;rCountries()});$("
 loadReports();
 
 /* ---------- sector switch and the Turkish textile module ---------- */
-const tt=(en,tr)=>LG==="tr"?tr:en;
+const tt=(en,tr)=>LG==="tr"?tr:en;window.__fxLang=()=>LG;
 const TXD=()=>window.TX_DATA||[];
 const TX_ST={DEFINITIVE:["In force","Yürürlükte"],REVIEW:["Under review","Gözden geçirmede"],INITIATION:["Investigation","Soruşturma"],EXPIRED:["Expired","Sona erdi"],PROPOSAL:["Proposal / not adopted","Öneri / kabul edilmedi"],SUSPENDED:["Suspended","Askıda"],DECIDED:["Decision adopted","Karar verildi"]};
 const txCn=c=>(C[c]&&cname(c))||c;
