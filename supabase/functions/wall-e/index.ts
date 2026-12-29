@@ -7,7 +7,7 @@
 import { buildIndex, answer } from "./engine.js";
 
 export const LIMITS = { maxChars: 1200, maxTurns: 8, perIpHour: 20, globalDay: 1500, localPerIpHour: 60, localGlobalDay: 20000, maxTokens: 900, maxBody: 20000 };
-const ALLOWED = [/^https:\/\/karakasilgin\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+const ALLOWED = [/^https:\/\/karakasilgin\.github\.io$/, /^https:\/\/steelshield\.zeynepilginkarakas\.workers\.dev$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 
 export const PERSONA = `You are Wall-E, the assistant of TradeShield, a monitor of iron and steel (HS 72/73) trade defense. You answer questions about iron and steel only.
 

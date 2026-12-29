@@ -2,7 +2,7 @@
 // TradeShield kayit servisi. E-posta gondermeden (SMTP gerektirmeden) hesap acar.
 // SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY calisma ortami tarafindan otomatik verilir.
 // Kayit sonrasi istemci /auth/v1/token?grant_type=password ile giris yapar.
-const ALLOWED = [/^https:\/\/karakasilgin\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+const ALLOWED = [/^https:\/\/karakasilgin\.github\.io$/, /^https:\/\/steelshield\.zeynepilginkarakas\.workers\.dev$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 export const LIMITS = { perIpHour: 5, perIpDay: 12, minPw: 8, maxPw: 72, maxBody: 4000 };
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$/;
 
