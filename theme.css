@@ -426,3 +426,5 @@ html.intro body>:not(#introv){visibility:hidden}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mq .mqt{animation:none}.mq{transform:none}#fxc{display:none}}
 @media print{.mq,#fxc{display:none}}
+
+.wfb{display:flex;gap:6px;margin-top:6px}.wfb button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:1px 9px;font-size:13px;line-height:1.6;cursor:pointer;opacity:.6;transition:opacity .15s,background .15s}.wfb button:hover:not(:disabled){opacity:1;background:var(--card)}.wfb button.on{opacity:1;background:var(--brand-soft,var(--card));border-color:var(--brand)}.wfb button:disabled:not(.on){opacity:.25;cursor:default}

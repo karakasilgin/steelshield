@@ -1,0 +1,36 @@
+name: Wall-E learns from the web
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: walle-learn
+  cancel-in-progress: false
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Research unanswered questions
+        env:
+          SUPABASE_URL: https://czxfvpoatuvqmxboqdtp.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CANDIDATES_MD: ${{ runner.temp }}/walle-candidates.md
+        run: node scripts/learn-web.mjs
+      - name: Update review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATES_MD: ${{ runner.temp }}/walle-candidates.md
+        run: |
+          gh label create walle-review --color 1D76DB 2>/dev/null || true
+          n=$(gh issue list --label walle-review --state open --json number --jq '.[0].number // empty')
+          if [ -s "$CANDIDATES_MD" ]; then
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file "$CANDIDATES_MD"
+            else gh issue create --title "Wall-E öğrenme adayları: inceleme bekliyor" --label walle-review --body-file "$CANDIDATES_MD"; fi
+          elif [ -n "$n" ]; then gh issue close "$n" --comment "Bekleyen aday kalmadı."; fi
