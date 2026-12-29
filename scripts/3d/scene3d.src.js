@@ -106,6 +106,7 @@ export function createGlobe(canvas, opt = {}) {
   const flange = new THREE.MeshStandardMaterial({ color: 0x6b7c8e, metalness: 0.7, roughness: 0.4, envMap: env });
   const f1 = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.014, 32), flange), f2 = f1.clone(); f1.position.y = 0.092; f2.position.y = -0.092; spool.add(yarn, f1, f2);
   const objs = [coil, cont, spool]; objs.forEach((o) => orbit.add(o));
+  if (opt.orbiters === false) orbit.visible = false; // login: keep the globe clean
   scene.add(new THREE.AmbientLight(0xffffff, 0.9)); const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 2.5, 4); scene.add(key);
   const rimL = new THREE.PointLight(theme.halo, 8, 8); rimL.position.set(-3, -1, -2); scene.add(rimL);
 

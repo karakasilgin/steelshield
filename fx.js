@@ -105,10 +105,10 @@ const COPY={
 const SECN={steel:["Iron & steel","Demir çelik"],tx:["Textile","Tekstil"],tp:["Transport","Ulaşım"]};
 
 function page(v){if(AUTO)return;if(page.v!==v){page.v=v;lastPage=performance.now()}const k=KIND[v];if(!k)return;const view=document.getElementById("v-"+v);if(!view)return;
-  const L=typeof window.__fxLang==="function"?window.__fxLang():"en";const i=L==="tr"?1:0,cp=COPY[v];if(!cp)return;
-  let el=view.querySelector(":scope>.pgh");const sc=SECN[secOf()][i];
+  const L=typeof window.__fxLang==="function"?window.__fxLang():"en",cp=COPY[v];if(!cp)return;const tr=(en,t)=>L==="en"?en:L==="tr"?t:((window.__fxTr&&window.__fxTr(en))||en);
+  let el=view.querySelector(":scope>.pgh");const sc=tr(SECN[secOf()][0],SECN[secOf()][1]);
   if(!el){el=document.createElement("div");el.className="pgh";el.innerHTML='<canvas aria-hidden="true"></canvas><div class="pt"><small></small><b></b><span></span></div>';view.insertAdjacentElement("afterbegin",el)}
-  el.dataset.s=secOf();el.querySelector("small").textContent=sc;el.querySelector("b").textContent=cp[i];el.querySelector("span").textContent=cp[2+i];
+  el.dataset.s=secOf();el.querySelector("small").textContent=sc;el.querySelector("b").textContent=tr(cp[0],cp[1]);el.querySelector("span").textContent=tr(cp[2],cp[3]);
   mount(el,k);document.dispatchEvent(new Event("fx:page"))}
 
 /* ---------------- reveal / count-up / spotlight / progress ---------------- */

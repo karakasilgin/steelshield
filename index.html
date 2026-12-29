@@ -456,6 +456,7 @@ summary{min-height:44px;align-items:center}
 <script src="walle-llm.js"></script>
 <script src="walle-kb.js"></script>
 <script src="i18n.js"></script>
+<script src="i18n-x.js"></script>
 <script src="vendor/xlsx.full.min.js" defer></script>
 <script>
 {
@@ -477,10 +478,11 @@ const store={get(k,d){try{const v=localStorage.getItem("ss2_"+k);return v?JSON.p
 const LANGS=Object.keys(I18N.names);
 let LG=store.get("lang",null);if(!LANGS.includes(LG)){const nl=(navigator.language||"en").slice(0,2).toLowerCase();LG=LANGS.includes(nl)?nl:"en"}
 const UI_IDX=new Map(I18N.K.map((k,i)=>[k,i]));
+const tz=t=>xl(t)||t;const XI=I18N.XL||[];function xl(t){if(LG==="en")return null;const r=I18N.X&&I18N.X[t];if(!r)return null;const j=XI.indexOf(LG);return j<0?null:r[j]}
 function applyLang(root){root=root||document.body;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push(n);const d=I18N[LG];
-  for(const n of ns){const raw=n.__en!==undefined?n.__en:n.nodeValue,t=raw.trim();if(!t)continue;const i=UI_IDX.get(t);if(i==null)continue;if(n.parentElement&&n.parentElement.closest("script,style"))continue;
-    n.__en=raw;const out=LG==="en"||!d?t:d[i];const nv=raw.match(/^\s*/)[0]+out+raw.match(/\s*$/)[0];if(n.nodeValue!==nv)n.nodeValue=nv}
-  root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{el.__enA=el.__enA||{};["placeholder","aria-label","title"].forEach(a=>{const cur=el.getAttribute(a);if(cur==null)return;const en=el.__enA[a]!==undefined?el.__enA[a]:cur,i=UI_IDX.get(en);if(i==null)return;el.__enA[a]=en;el.setAttribute(a,LG==="en"||!d?en:d[i])})})}
+  for(const n of ns){const raw=n.__en!==undefined?n.__en:n.nodeValue,t=raw.trim();if(!t)continue;const i=UI_IDX.get(t),xo=i==null?xl(t):null;if(i==null&&xo==null){if(LG==="en"&&n.__en!==undefined&&n.nodeValue!==n.__en)n.nodeValue=n.__en;continue}if(n.parentElement&&n.parentElement.closest("script,style"))continue;
+    n.__en=raw;const out=LG==="en"?t:i==null?xo:(!d?t:d[i]);const nv=raw.match(/^\s*/)[0]+out+raw.match(/\s*$/)[0];if(n.nodeValue!==nv)n.nodeValue=nv}
+  root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{el.__enA=el.__enA||{};["placeholder","aria-label","title"].forEach(a=>{const cur=el.getAttribute(a);if(cur==null)return;const en=el.__enA[a]!==undefined?el.__enA[a]:cur,i=UI_IDX.get(en),xo=i==null?xl(en):null;if(i==null&&xo==null){if(LG==="en"&&el.__enA[a]!==undefined&&cur!==en)el.setAttribute(a,en);return}el.__enA[a]=en;el.setAttribute(a,LG==="en"?en:i==null?xo:(!d?en:d[i]))})})}
 let _alq=0;new MutationObserver(()=>{if(LG==="en"||_alq)return;_alq=requestAnimationFrame(()=>{_alq=0;applyLang()})}).observe(document.body,{childList:true,subtree:true});
 function setLang(l){LG=l;store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=I18N.rtl.includes(l)?"rtl":"ltr";const sel=$("#lang");if(sel)sel.value=l;render();applyLang()}
 function initLang(){const sel=$("#lang");sel.innerHTML=LANGS.map(k=>`<option value="${k}">${I18N.names[k]}</option>`).join("");sel.onchange=()=>setLang(sel.value);setLang(LG)}
@@ -557,7 +559,7 @@ function rHome(){const T=landT(),act=D.filter(m=>m.st!=="EXPIRED"),imp=new Set(a
    <div class="sdots">${[0,1,2,3,4].map(i=>`<i data-i="${i}"></i>`).join("")}</div></div></section>`
    :`<div class="hero"><span class="pill">TradeShield · Iron &amp; steel</span><h1>${esc(T.h1)}</h1><p>${esc(T.sub)}</p><div class="cta"><button class="p" data-v="overview">${esc(T.c1)}</button><button class="s" data-v="simulator">${esc(T.c2)}</button></div></div>
   <div class="hstats">${T.st.map((l,i)=>`<div class="card"><b>${nums[i]}</b><span class="note">${esc(l)}</span></div>`).join("")}</div>`;
-  const MQ=["AD","CVD","SAFEGUARD","SECTION 232","CBAM","TRQ","WTO","HS 72","HS 73",tt("IRON & STEEL","DEMİR ÇELİK"),tt("TEXTILE","TEKSTİL"),tt("TRANSPORT","ULAŞIM"),tt("OFFICIAL SOURCES","RESMÎ KAYNAKLAR")],mq=g3ok()?`<div class="mq" aria-hidden="true"><div class="mqt">${[...MQ,...MQ].map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:"";
+  const MQ=["AD","CVD","SAFEGUARD","SECTION 232","CBAM","TRQ","WTO","HS 72","HS 73",(LG==="en"||LG==="tr"?tt("IRON & STEEL","DEMİR ÇELİK"):tz("Iron & steel").toUpperCase()),(LG==="en"||LG==="tr"?tt("TEXTILE","TEKSTİL"):tz("Textile").toUpperCase()),(LG==="en"||LG==="tr"?tt("TRANSPORT","ULAŞIM"):tz("Transport").toUpperCase()),(LG==="en"||LG==="tr"?tt("OFFICIAL SOURCES","RESMÎ KAYNAKLAR"):"")],mq=g3ok()?`<div class="mq" aria-hidden="true"><div class="mqt">${[...MQ,...MQ].map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:"";
   $("#home").innerHTML=story+mq+`
   <div><h2 style="margin:6px 0 10px">${esc(T.fh)}</h2><div class="feats">${T.f.map(([a,b])=>`<div class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join("")}</div></div>
   <div><h2 style="margin:6px 0 10px">${esc(T.sh)}</h2><div class="steps">${T.s.map(([a,b])=>`<div class="card"><h3 style="margin:0 0 6px">${esc(a)}</h3><p class="note" style="font-size:13px;line-height:1.5">${esc(b)}</p></div>`).join("")}</div></div>
@@ -855,7 +857,7 @@ async function runSync(){const b1=$("#syncBtn"),b2=$("#syncBtn2");b1.disabled=b2
   toast(`Sync ${run.status}: ${run.recordsScanned} scanned · ${nw} new · ${up} updated · ${run.durationMs} ms${reloaded?" · latest published data loaded":" · published data unreachable, used loaded copy"}`,run.status==="SUCCESS"?"var(--emr)":"var(--crim)");
   const fresh=triggered().filter(x=>!readSet.has(x.k));if(fresh.length&&nw)toast(`${fresh.length} watchlist alert(s) — open the bell`,"var(--amb)");
   badge();render()}
-function lastBadge(){if(healthPill())return;const l=logs[0];if(!l){$("#lastTxt").textContent="Data: 7 Dec 2026";return}const mins=Math.round((Date.now()-new Date(l.startedAt))/6e4);$("#lastTxt").textContent=`${l.status} · ${mins<1?"just now":mins+" min ago"}`;$("#dot").style.background=l.status==="SUCCESS"?"var(--emr)":"var(--crim)"}
+function lastBadge(){if(healthPill())return;const l=logs[0];if(!l){$("#lastTxt").textContent=tz("Data:")+" 7 Dec 2026";return}const mins=Math.round((Date.now()-new Date(l.startedAt))/6e4);$("#lastTxt").textContent=`${l.status} · ${mins<1?tz("just now"):mins+" "+tz("min ago")}`;$("#dot").style.background=l.status==="SUCCESS"?"var(--emr)":"var(--crim)"}
 function rPipe(){const by={};for(const m of D){by[m.ag]=by[m.ag]||{n:0,last:""};by[m.ag].n++;if(m.upd>by[m.ag].last)by[m.ag].last=m.upd}
   $("#srcTbl").innerHTML=`<tr><td class="m" style="font-size:12px">wto-trade-remedies</td><td>WTO Trade Remedies Data Portal</td><td class="r m">—</td><td class="m">30 Jun 2026 totals</td><td><span class="chip">headline totals only</span></td></tr>`+Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td class="m" style="font-size:12px">${esc(k.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,28))}</td><td>${esc(k)}</td><td class="r m">${v.n}</td><td class="m">${v.last}</td><td><span class="chip">curated snapshot</span></td></tr>`).join("");
   $("#logInfo").textContent=logs.length?`${logs.length} runs stored in this browser`:"";
@@ -949,7 +951,7 @@ async function sbMeta(){try{const a=await sbGet("meta?select=key,value");const m
 var HEALTH=null;
 async function sbHealth(){try{const a=await sbGet("health?select=job,ok,finished_at&job=eq.hourly");HEALTH=a[0]||null}catch(e){HEALTH=null}healthPill()}
 function healthPill(){if(!HEALTH)return false;const mins=Math.round((Date.now()-new Date(HEALTH.finished_at))/6e4),stale=mins>180,bad=!HEALTH.ok||stale;
-  $("#lastTxt").textContent=!HEALTH.ok?"Update failed · "+mins+" min ago":(stale?"Data stale · ":"Live data · ")+(mins<1?"just now":mins<120?mins+" min ago":Math.round(mins/60)+" h ago");
+  $("#lastTxt").textContent=!HEALTH.ok?tz("Update failed")+" · "+mins+" "+tz("min ago"):(stale?tz("Data stale"):tz("Live data"))+" · "+(mins<1?tz("just now"):mins<120?mins+" "+tz("min ago"):Math.round(mins/60)+" "+tz("h ago"));
   $("#dot").style.background=bad?"var(--crim)":"var(--emr)";$("#lastBadge").title=bad?"The hourly update has not completed recently. Data shown may be out of date.":"Hourly update completed";return true}
 const AUTH={get(){try{return JSON.parse(localStorage.getItem("ss2_auth")||"null")}catch(e){return null}},set(v){try{v?localStorage.setItem("ss2_auth",JSON.stringify(v)):localStorage.removeItem("ss2_auth")}catch(e){}if(!v&&!window.__SS_NOGATE)location.replace("login.html")}};
 function outLbl(){const b=$("#logout");if(!b)return;const t=tt("Sign out","Çıkış yap");b.title=t;b.setAttribute("aria-label",t);$("#logoutT").textContent=t}
@@ -1178,7 +1180,7 @@ $("#cpSel").addEventListener("change",e=>{S.cp=e.target.value;rCountries()});$("
 loadReports();
 
 /* ---------- sector switch and the Turkish textile module ---------- */
-const tt=(en,tr)=>LG==="tr"?tr:en;window.__fxLang=()=>LG;
+const tt=(en,tr)=>LG==="tr"?tr:LG==="en"?en:(xl(en)||en);window.__fxLang=()=>LG;window.__fxTr=t=>xl(t);
 const TXD=()=>window.TX_DATA||[];
 const TX_ST={DEFINITIVE:["In force","Yürürlükte"],REVIEW:["Under review","Gözden geçirmede"],INITIATION:["Investigation","Soruşturma"],EXPIRED:["Expired","Sona erdi"],PROPOSAL:["Proposal / not adopted","Öneri / kabul edilmedi"],SUSPENDED:["Suspended","Askıda"],DECIDED:["Decision adopted","Karar verildi"]};
 const txCn=c=>(C[c]&&cname(c))||c;
